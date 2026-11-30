@@ -791,6 +791,9 @@ async function load() {
     render();
     autoCheckIfStale();
   } catch (err) {
+    // An expired or revoked token makes GitHub refuse even public reads. Forget it, load without it,
+    // and open GitHub access so a new token can be pasted in.
+    if (err.status === 401 && getToken()) { setToken(""); showTokenState(); showSetup(err); return load(); }
     $("games").innerHTML = `<p class="msg err">Couldn't load the watch list from GitHub (${esc(err.message)}). Reload to try again.</p>`;
   }
 }
