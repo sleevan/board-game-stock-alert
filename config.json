@@ -468,6 +468,12 @@
       "shipping": "$20.00 shipping (free over $250)"
     },
     {
+      "name": "Skaf Express",
+      "url": "https://www.skafexpress.ca",
+      "platform": "shopify",
+      "shipping": "No Flat Rate"
+    },
+    {
       "name": "Studio Staja",
       "url": "https://staja.ca",
       "platform": "shopify",

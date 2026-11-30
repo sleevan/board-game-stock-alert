@@ -34,7 +34,7 @@ The store list comes from [Board Game Oracle's Canadian stores](https://www.boar
 
 | Platform | How it's read | Stores |
 |---|---|---|
-| `shopify` | store search data | 31, incl. Board Game Bliss, 401 Games, Game Shack, Le Roi des Cartes |
+| `shopify` | store search data | 32, incl. Board Game Bliss, 401 Games, Game Shack, Le Roi des Cartes |
 | `woocommerce` | WooCommerce product data | Across The Board, Arctic Board Games, Tadenac Games |
 | `woocommerce_html` | WooCommerce search page | F.G. Bradley's |
 | `lightspeed` | Lightspeed search data | Boutique La Revanche, Owls Hollow |
