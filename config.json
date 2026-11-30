@@ -218,11 +218,15 @@
       "added": "2026-11-30T19:43:18Z",
       "accept": [
         "sorcery contested realm frost mage vs lavamancer preconstructed decks"
-      ]
+      ],
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-11-30T19:50:20Z"
     },
     {
       "title": "HubWorld: Aidalon",
-      "added": "2026-11-30T19:44:27Z"
+      "added": "2026-11-30T19:44:27Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-11-30T19:50:21Z"
     }
   ],
   "stores": [
