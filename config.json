@@ -190,7 +190,13 @@
       "added": "2026-11-17T21:07:25Z",
       "publisher": "GMT Games",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "I, Napoleon: The Limits of Glory *PRE-ORDER*"
+      "publisher_listing": "I, Napoleon: The Limits of Glory *PRE-ORDER*",
+      "hidden": [
+        {
+          "store": "401 Games",
+          "title": "I, Napoleon Update Kit (Pre-Order)"
+        }
+      ]
     },
     {
       "title": "Forbidden Fortress",
