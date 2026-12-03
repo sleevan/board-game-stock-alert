@@ -225,7 +225,13 @@
       "added": "2026-12-03T01:44:24Z",
       "publisher": "Snowdale Design",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Lands of Galzyr (Standard Edition)"
+      "publisher_listing": "Lands of Galzyr (Standard Edition)",
+      "hidden": [
+        {
+          "store": "Mission: Fun & Games",
+          "title": "Lands of Galzyr: Adventure Journal"
+        }
+      ]
     },
     {
       "title": "Roll Player Adventures",
