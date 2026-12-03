@@ -272,7 +272,13 @@
       "added": "2026-12-03T01:55:08Z",
       "publisher": "Mighty Boards",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Fateforge: Chronicles of Kaan"
+      "publisher_listing": "Fateforge: Chronicles of Kaan",
+      "hidden": [
+        {
+          "store": "Mission: Fun & Games",
+          "title": "Fateforge Chronicles of Kaan Clash of the Immortals"
+        }
+      ]
     }
   ],
   "stores": [
