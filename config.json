@@ -222,23 +222,38 @@
     },
     {
       "title": "Lands of Galzyr",
-      "added": "2026-12-03T01:44:24Z"
+      "added": "2026-12-03T01:44:24Z",
+      "publisher": "Snowdale Design",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Lands of Galzyr (Standard Edition)"
     },
     {
       "title": "Roll Player Adventures",
-      "added": "2026-12-03T01:44:42Z"
+      "added": "2026-12-03T01:44:42Z",
+      "publisher": "Thunderworks Games",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Roll Player Adventures"
     },
     {
       "title": "Tales from the Red Dragon Inn",
-      "added": "2026-12-03T01:45:02Z"
+      "added": "2026-12-03T01:45:02Z",
+      "publisher": "SlugFest Games",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Tales from the Red Dragon Inn (Retail Edition)"
     },
     {
       "title": "Gloomhaven: Jaws of the Lion",
-      "added": "2026-12-03T01:45:30Z"
+      "added": "2026-12-03T01:45:30Z",
+      "publisher": "Cephalofair Games",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Gloomhaven: Jaws of the Lion"
     },
     {
       "title": "Kinfire Chronicles: Night's Fall",
-      "added": "2026-12-03T01:45:41Z"
+      "added": "2026-12-03T01:45:41Z",
+      "publisher": "Incredible Dream Studios",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Kinfire Chronicles: Night's Fall (2nd Printing)"
     }
   ],
   "stores": [
