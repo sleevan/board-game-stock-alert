@@ -252,7 +252,13 @@
       "added": "2026-12-03T01:45:30Z",
       "publisher": "Cephalofair Games",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Gloomhaven: Jaws of the Lion"
+      "publisher_listing": "Gloomhaven: Jaws of the Lion",
+      "hidden": [
+        {
+          "store": "Mission: Fun & Games",
+          "title": "Gloomhaven: Jaws of the Lion Removable Sticker Set"
+        }
+      ]
     },
     {
       "title": "Kinfire Chronicles: Night's Fall",
