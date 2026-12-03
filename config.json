@@ -269,7 +269,13 @@
       "title": "Sorcery Gothic",
       "added": "2026-12-03T19:15:52Z",
       "publisher_lookup": "not_found",
-      "publisher_checked": "2026-12-03T19:19:38Z"
+      "publisher_checked": "2026-12-03T19:19:38Z",
+      "hidden": [
+        {
+          "store": "Pandora's Boox",
+          "title": "Sorcery: Gothic, Prophets of Doom"
+        }
+      ]
     },
     {
       "title": "Sorcery Beta Booster",
