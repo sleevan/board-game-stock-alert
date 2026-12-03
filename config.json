@@ -344,6 +344,12 @@
       "shipping": "No Flat Rate"
     },
     {
+      "name": "Catcha Card Gaming",
+      "url": "https://catchacard.ca",
+      "platform": "shopify",
+      "shipping": "$12.95 shipping (free over $175)"
+    },
+    {
       "name": "Dragon's Den Games",
       "url": "https://dragonsdengames.com",
       "platform": "shopify",
@@ -398,10 +404,22 @@
       "shipping": "No Flat Rate"
     },
     {
+      "name": "Hobby Stop TCG",
+      "url": "https://www.hobbystoptcg.com",
+      "platform": "shopify",
+      "shipping": "$15.00 shipping (free over $250)"
+    },
+    {
       "name": "Imaginaire",
       "url": "https://imaginaire.com",
       "platform": null,
       "note": "Blocks automated checks"
+    },
+    {
+      "name": "Invasion Comics",
+      "url": "https://invasioncnc.ca",
+      "platform": "shopify",
+      "shipping": "No Flat Rate"
     },
     {
       "name": "J&J Cards & Collectibles",

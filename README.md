@@ -30,11 +30,11 @@ Saving changes needs a GitHub token, set up once per browser under **GitHub acce
 
 ## Stores
 
-The store list comes from [Board Game Oracle's Canadian stores](https://www.boardgameoracle.com/en-CA/store), plus Black Knight Games. They live in `config.json` under `"stores"`. Each store has a `platform` that says how its catalogue is searched:
+The store list comes from [Board Game Oracle's Canadian stores](https://www.boardgameoracle.com/en-CA/store), plus Black Knight Games, Catcha Card Gaming, Hobby Stop TCG and Invasion Comics. They live in `config.json` under `"stores"`. Each store has a `platform` that says how its catalogue is searched:
 
 | Platform | How it's read | Stores |
 |---|---|---|
-| `shopify` | store search data | 32, incl. Board Game Bliss, 401 Games, Game Shack, Le Roi des Cartes |
+| `shopify` | store search data | 34, incl. Board Game Bliss, 401 Games, Game Shack, Le Roi des Cartes |
 | `woocommerce` | WooCommerce product data | Across The Board, Arctic Board Games, Tadenac Games |
 | `woocommerce_html` | WooCommerce search page | F.G. Bradley's |
 | `lightspeed` | Lightspeed search data | Boutique La Revanche, Owls Hollow |
