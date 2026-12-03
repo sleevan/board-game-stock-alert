@@ -8,56 +8,56 @@
    "in_stock": 10
   },
   "example": {
-   "title": "Pokemon - First Partner Illustration Collection - Series 2",
+   "title": "Catan 6th Edition",
    "status": "in_stock",
-   "price": "$39.95",
-   "link": "https://store.401games.ca/products/pokemon-first-partner-illustration-collection-series-2"
+   "price": "$56.95",
+   "link": "https://store.401games.ca/products/catan-6th-edition"
   }
  },
  {
   "name": "A Muse N Games",
   "platform": "shopify",
   "ok": true,
-  "matches": 5,
+  "matches": 10,
   "statuses": {
-   "in_stock": 5
+   "in_stock": 10
   },
   "example": {
-   "title": "Pokemon Plush 8 inch Emolga",
+   "title": "Catan Cities & Knights 6th Edition",
    "status": "in_stock",
-   "price": "$25.00",
-   "link": "https://amusengames.ca/products/pokemon-plush-8-inch-emolga"
+   "price": "$71.00",
+   "link": "https://amusengames.ca/products/catan-cities-knights-6th-edition"
   }
  },
  {
   "name": "Across The Board Game Cafe",
   "platform": "woocommerce",
   "ok": true,
-  "matches": 2,
+  "matches": 20,
   "statuses": {
-   "out_of_stock": 1,
-   "in_stock": 1
+   "in_stock": 14,
+   "out_of_stock": 6
   },
   "example": {
-   "title": "Monopoly Pokemon",
-   "status": "out_of_stock",
-   "price": "$34.99",
-   "link": "https://acrosstheboardcafe.com/product/monopoly-pokemon/"
+   "title": "Catan: On the Road",
+   "status": "in_stock",
+   "price": "$13.99",
+   "link": "https://acrosstheboardcafe.com/product/catan-on-the-road/"
   }
  },
  {
   "name": "Always Games",
   "platform": "shopify",
   "ok": true,
-  "matches": 9,
+  "matches": 10,
   "statuses": {
-   "in_stock": 9
+   "in_stock": 10
   },
   "example": {
-   "title": "Pokemon TCG: 30th Booster Bundle (French)",
+   "title": "Catan (French)",
    "status": "in_stock",
-   "price": "$119.99",
-   "link": "https://alwaysgames.ca/products/pokemon-tcg-30th-booster-bundle-french"
+   "price": "$69.99",
+   "link": "https://alwaysgames.ca/products/catan-fre"
   }
  },
  {
@@ -66,44 +66,46 @@
   "ok": true,
   "matches": 20,
   "statuses": {
-   "out_of_stock": 20
+   "in_stock": 12,
+   "out_of_stock": 8
   },
   "example": {
-   "title": "Pokemon: 30th Anniversary: Bundle",
-   "status": "out_of_stock",
-   "price": "$109.99",
-   "link": "https://arcticboardgames.ca/product/pokemon-30th-anniversary-bundle/"
+   "title": "Catan: New Energies",
+   "status": "in_stock",
+   "price": "$96.99",
+   "link": "https://arcticboardgames.ca/product/catan-new-energies/"
   }
  },
  {
   "name": "As Des Jeux",
   "platform": "shopify",
   "ok": true,
-  "matches": 9,
+  "matches": 10,
   "statuses": {
    "in_stock": 7,
-   "out_of_stock": 2
+   "out_of_stock": 2,
+   "preorder": 1
   },
   "example": {
-   "title": "Pokemon First Partner Illustration Collection Series 3 (EN)",
+   "title": "CATAN - 6e Edition (FR)",
    "status": "in_stock",
-   "price": "$54.99",
-   "link": "https://www.asdesjeux.com/products/pokemon-first-partner-illustration-collection-series-3-en"
+   "price": "$69.99",
+   "link": "https://www.asdesjeux.com/products/catan-6e-edition-fr"
   }
  },
  {
   "name": "Black Knight Games",
   "platform": "shopify",
   "ok": true,
-  "matches": 9,
+  "matches": 10,
   "statuses": {
-   "in_stock": 9
+   "in_stock": 10
   },
   "example": {
-   "title": "Pokemon Plush: Sleeping Pokemon (5-Inch)",
+   "title": "Catan 6E",
    "status": "in_stock",
-   "price": "$25.99",
-   "link": "https://blackknightgames.ca/products/pokemon-plush-sleeping-pokemon-5-inch"
+   "price": "$69.99",
+   "link": "https://blackknightgames.ca/products/catan-6e"
   }
  },
  {
@@ -112,14 +114,14 @@
   "ok": true,
   "matches": 10,
   "statuses": {
-   "out_of_stock": 7,
-   "in_stock": 3
+   "out_of_stock": 6,
+   "in_stock": 4
   },
   "example": {
-   "title": "Pokemon - 30th Celebration Booster Bundle",
+   "title": "Catan: Junior",
    "status": "out_of_stock",
-   "price": "$73.64",
-   "link": "https://www.boardgamebliss.com/products/pokemon-30th-celebration-booster-bundle"
+   "price": "$39.95",
+   "link": "https://www.boardgamebliss.com/products/catan-junior"
   }
  },
  {
@@ -129,7 +131,18 @@
   "matches": 0,
   "statuses": {},
   "example": null,
-  "raw_suggest": [],
+  "raw_suggest": [
+   "Container Deluxe Bundle",
+   "Planet Unknown Deluxe Edition",
+   "Forsaken: Exclusive Deluxe Bundle (Pre-Order)",
+   "Masters of the Universe: The Board Game - Gameplay All-In Pledge",
+   "Moonrakers: Titan Edition (Minor Box Damage)",
+   "Masters of the Universe: Box of Power",
+   "Masters of the Universe: Clash for Eternia",
+   "Veiled Fate: Metal Edition - 2nd Edition",
+   "Masters of the Universe: The Evil Horde",
+   "Dead Keep: Gamefound Bundle (Pre-Order)"
+  ],
   "raw_search_page": "ok"
  },
  {
@@ -138,24 +151,30 @@
   "ok": true,
   "matches": 11,
   "statuses": {
-   "in_stock": 6,
-   "preorder": 1,
-   "out_of_stock": 4
+   "out_of_stock": 4,
+   "in_stock": 7
   },
   "example": {
-   "title": "Monopoly - Pokemon",
-   "status": "in_stock",
-   "price": "$42.99",
-   "link": "https://www.boardgamesnmore.com/monopoly-pokemon-1363486691.html"
+   "title": "A Game of Thrones: Catan – Brotherhood of the Watch",
+   "status": "out_of_stock",
+   "price": "$109.99",
+   "link": "https://www.boardgamesnmore.com/a-game-of-thrones-catan-brotherhood-of-the-watch.html"
   }
  },
  {
   "name": "Boutique La Revanche",
   "platform": "lightspeed",
   "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null
+  "matches": 2,
+  "statuses": {
+   "in_stock": 2
+  },
+  "example": {
+   "title": "Catan [French]",
+   "status": "in_stock",
+   "price": "$74.99",
+   "link": "https://boutique.larevanche.ca/catan-french.html"
+  }
  },
  {
   "name": "Brimstone Games",
@@ -166,10 +185,10 @@
    "in_stock": 10
   },
   "example": {
-   "title": "Brimstone Pokemon Card Bundle",
+   "title": "Catan Traders and Barbarians",
    "status": "in_stock",
-   "price": "$19.99",
-   "link": "https://brimstonegames.ca/products/brimstone-pokemon-card-bundle"
+   "price": "$68.59",
+   "link": "https://brimstonegames.ca/products/catan-traders-and-barbarians"
   }
  },
  {
@@ -180,7 +199,16 @@
   "statuses": {},
   "example": null,
   "raw_suggest": [
-   "Paper App Dungeon"
+   "Shipyard 2nd Edition",
+   "Neotopia",
+   "Iberian Gauge",
+   "Star Wars: The Deckbuilding Game: The Clone Wars (Ang.)",
+   "Anunnaki: Dawn of the Gods",
+   "Caverna: The Cave Farmers",
+   "Caesar!",
+   "7 Wonders",
+   "Air, Land, & Sea",
+   "Corrosion"
   ],
   "raw_search_page": "ok"
  },
@@ -188,16 +216,37 @@
   "name": "Cardboard Memories",
   "platform": "shopify",
   "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 10
-  },
-  "example": {
-   "title": "Pokemon - Scarlet and Violet - Destined Rivals - Elite Trainer Box",
-   "status": "in_stock",
-   "price": "$132.00",
-   "link": "https://www.cardboardmemories.ca/products/pokemon-scarlet-and-violet-destined-rivials-elite-trainer-box"
-  }
+  "matches": 0,
+  "statuses": {},
+  "example": null,
+  "raw_suggest": [
+   "Ultra Pro - Board Game Card Sleeves - Special Sized - 54mm x 80mm",
+   "Games Workshop - Warhammer The Old World - Grand Cathay - Cathayan Sentinel - 06-206",
+   "Arcane Tinmen - Board Game Card Sleeves - Nonglare Small Clear - 44mm x 68mm",
+   "Arcane Tinmen - Dragon Shield Art Sleeves - Standard Size - Brushed Art - Catwoman - Package of 100",
+   "Citadel Base - Catachan Flesh - 21-50",
+   "Sleeve Kings - Yucatan Card Sleeves - 54mm x 80mm",
+   "Catalyst Games - Battletech - Inner Sphere Heavy Lance",
+   "Privateer Press - Iron Kingdoms Unleashed - Catacomb Tiles PIP 423",
+   "DC Comics - Catwoman 042 - Teen Titans Go! Variant (Cond. VG+) 0382",
+   "Marvel Comics Cataclysm Ultimate X-Men 001 (of 003) (Cond. VF-) 19882"
+  ],
+  "raw_search_page": "ok"
+ },
+ {
+  "name": "Catcha Card Gaming",
+  "platform": "shopify",
+  "ok": true,
+  "matches": 0,
+  "statuses": {},
+  "example": null,
+  "raw_suggest": [
+   "Sorcery: Gothic Precon Deck Box",
+   "Sorcery: Contested Realm Beta Edition Precon Box",
+   "Sorcery: Valley of Delight Playmat",
+   "Pokemon Celebrations Mini-Tin Display (8) *"
+  ],
+  "raw_search_page": "ok"
  },
  {
   "name": "Dragon's Den Games",
@@ -208,57 +257,55 @@
    "in_stock": 10
   },
   "example": {
-   "title": "Pokemon: 9-Pocket Portfolio - Pitch Black",
+   "title": "Catan 6th Edition",
    "status": "in_stock",
-   "price": "$16.99",
-   "link": "https://dragonsdengames.com/products/pokemon-9-pocket-portfolio-pitch-black"
+   "price": "$69.99",
+   "link": "https://dragonsdengames.com/products/catan-6th-edition"
   }
  },
  {
   "name": "F.G. Bradley's",
   "platform": "woocommerce_html",
   "ok": true,
-  "matches": 6,
+  "matches": 11,
   "statuses": {
-   "in_stock": 5,
-   "out_of_stock": 1
+   "in_stock": 11
   },
   "example": {
-   "title": "Pokemon ME05 Pitch Black Sleeved Pack",
+   "title": "CATAN – On the Road",
    "status": "in_stock",
-   "price": "$11.99",
-   "link": "https://fgbradleys.com/product/pokemon-me05-pitch-black-sleeved-pack/"
+   "price": "$1.30",
+   "link": "https://fgbradleys.com/product/catan-on-the-road/"
   }
  },
  {
   "name": "Fusion Gaming",
   "platform": "shopify",
   "ok": true,
-  "matches": 9,
+  "matches": 10,
   "statuses": {
-   "in_stock": 9
+   "in_stock": 10
   },
   "example": {
-   "title": "Pokemon 2019 ALL STAR COLLECTION Umbreon Plush",
+   "title": "Catan: Starfarers",
    "status": "in_stock",
-   "price": "$33.55",
-   "link": "https://www.fusiongamingonline.com/products/pokemon-2019-all-star-collection-umbreon-plush"
+   "price": "$139.99",
+   "link": "https://www.fusiongamingonline.com/products/catan-starfarers"
   }
  },
  {
   "name": "Game Keeper Online",
   "platform": "crystalcommerce",
   "ok": true,
-  "matches": 18,
+  "matches": 14,
   "statuses": {
-   "out_of_stock": 17,
-   "preorder": 1
+   "out_of_stock": 14
   },
   "example": {
-   "title": "Pokemon Communication - 152b/181 - Pokemon Trainer's Toolkit Promo",
+   "title": "Catan: Seafarers (2015)",
    "status": "out_of_stock",
-   "price": "$1.99",
-   "link": "https://www.gamekeeperonline.com/catalog/pokemon_singles-pokemon_promo/pokemon_communication__152b181__pokemon_trainers_toolkit_promo/842358"
+   "price": "$69.99",
+   "link": "https://www.gamekeeperonline.com/catalog/board_games/catan_seafarers_2015/277013"
   }
  },
  {
@@ -267,14 +314,14 @@
   "ok": true,
   "matches": 10,
   "statuses": {
-   "out_of_stock": 7,
-   "in_stock": 3
+   "out_of_stock": 2,
+   "in_stock": 8
   },
   "example": {
-   "title": "Pokemon 30th Celebration Booster Bundle",
+   "title": "Catan 3D Edition - Board Game",
    "status": "out_of_stock",
-   "price": "$109.99",
-   "link": "https://www.gameshack.ca/products/pok-30th-celebration-bbn-113938"
+   "price": "$319.99",
+   "link": "https://www.gameshack.ca/products/catan-3d-edition-board-game-pre-order"
   }
  },
  {
@@ -283,68 +330,108 @@
   "ok": true,
   "matches": 10,
   "statuses": {
-   "out_of_stock": 10
+   "in_stock": 9,
+   "out_of_stock": 1
   },
   "example": {
-   "title": "Pokemon SV3.5 151 Booster Bundle",
-   "status": "out_of_stock",
-   "price": "$59.99",
-   "link": "https://gameknight.ca/products/pokemon-sv3-5-151-booster-bundle"
+   "title": "BG Catan 6e: Base Game",
+   "status": "in_stock",
+   "price": "$69.99",
+   "link": "https://gameknight.ca/products/bg-catan-6e-base-game"
   }
  },
  {
   "name": "Great Boardgames",
   "platform": "greatboardgames",
   "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null
+  "matches": 3,
+  "statuses": {
+   "in_stock": 2,
+   "out_of_stock": 1
+  },
+  "example": {
+   "title": "Catan: Junior",
+   "status": "in_stock",
+   "price": "$38.95",
+   "link": "https://www.greatboardgames.ca/games/catan-junior"
+  }
  },
  {
   "name": "Hobbiesville",
   "platform": "shopify",
   "ok": true,
-  "matches": 10,
+  "matches": 8,
   "statuses": {
-   "out_of_stock": 2,
-   "in_stock": 8
+   "in_stock": 5,
+   "out_of_stock": 3
   },
   "example": {
-   "title": "Pokemon TCG: Scarlet & Violet-151 Booster Bundle",
-   "status": "out_of_stock",
-   "price": "$179.00",
-   "link": "https://hobbiesville.com/products/pokemon-tcg-scarlet-violet-151-booster-bundle-pre-order"
+   "title": "Catan 6th Edition",
+   "status": "in_stock",
+   "price": "$56.95",
+   "link": "https://hobbiesville.com/products/catan-6th-edition-pre-order"
   }
+ },
+ {
+  "name": "Hobby Stop TCG",
+  "platform": "shopify",
+  "ok": true,
+  "matches": 0,
+  "statuses": {},
+  "example": null,
+  "raw_suggest": [
+   "Sorcery: Frost Mage Vs Lavamancer Precon Deck",
+   "Sorcery - Contested Realm Beta Edition Precon Deck Display [SPRING 2025 | Wave 3]",
+   "Grand Archive: Asphodel/Cantabile Pantheon Deck Dante [PREORDER]",
+   "Cataleptic Constellation [DTR1E - 198]",
+   "Pokémon Holiday Calendar 2023",
+   "Kayou My Little Pony - Friendship Eternal Rainbow Edition Series 1 Booster Box",
+   "KAYOU Transformers Energy Critical - Overdrive Edition Series 1",
+   "KAYOU Transformers Energy Critical - Overdrive Edition Series 2",
+   "Grand Archive: Asphodel/Cantabile Pantheon Deck Set [PREORDER]",
+   "Grand Archive: Asphodel/Cantabile Pantheon Deck Casella [PREORDER]"
+  ],
+  "raw_search_page": "ok"
+ },
+ {
+  "name": "Invasion Comics",
+  "platform": "shopify",
+  "ok": true,
+  "matches": 0,
+  "statuses": {},
+  "example": null,
+  "raw_suggest": [
+   "Flesh and Blood - Silver Age - Chapter 3 - Deck",
+   "Armory Deck: Kayo",
+   "Chane [HER037] (Promo)  Cold Foil",
+   "Channel Thunder Steppe - LGS365 (LGS365) - Flesh and Blood: Promo Cards",
+   "Hatchet of Body // Boltyn [MON105 // MON030] (Monarch)  1st Edition Normal",
+   "Hatchet of Body // Boltyn [U-MON105 // U-MON030] (Monarch Unlimited)  Unlimited Normal",
+   "Armory Deck: Azalea",
+   "Otherworldly Sins - JDG090 (JDG090) - Flesh and Blood: Promo Cards Cold Foil",
+   "Plume of Evergrowth - FAB257 (FAB257) - Flesh and Blood: Promo Cards Cold Foil"
+  ],
+  "raw_search_page": "ok"
  },
  {
   "name": "J&J Cards & Collectibles",
   "platform": "shift4shop",
-  "ok": true,
-  "matches": 30,
-  "statuses": {
-   "out_of_stock": 17,
-   "in_stock": 13
-  },
-  "example": {
-   "title": "Pez Pokemon Pikachu Blue",
-   "status": "out_of_stock",
-   "price": "$3.99",
-   "link": "https://shop.jjcards.com/Pez-Pokemon-Pikachu-Blue_p_41990.html"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 403: Forbidden"
  },
  {
   "name": "La Pioche",
   "platform": "shopify",
   "ok": true,
-  "matches": 2,
+  "matches": 10,
   "statuses": {
-   "in_stock": 2
+   "in_stock": 10
   },
   "example": {
-   "title": "Ultra PRO: Album 2 po - Pokemon Gallery Series (Shimmering Skyline)",
+   "title": "Catan: 6e Édition (francais)",
    "status": "in_stock",
-   "price": "$15.99",
-   "link": "https://boutiquelapioche.com/products/ultra-pro-album-2-po-pokemon-gallery-series-shimmering-skyline"
+   "price": "$65.99",
+   "link": "https://boutiquelapioche.com/products/catan-6e-edition-francais"
   }
  },
  {
@@ -353,49 +440,60 @@
   "ok": true,
   "matches": 10,
   "statuses": {
-   "in_stock": 6,
-   "out_of_stock": 4
+   "in_stock": 7,
+   "out_of_stock": 3
   },
   "example": {
-   "title": "Labyrinthe - Pokémon (Multi)",
+   "title": "Catan - 6e Edition (Fr)",
    "status": "in_stock",
-   "price": "$39.99",
-   "link": "https://www.laribouldingue.ca/products/labyrinthe-pokemon"
+   "price": "$69.99",
+   "link": "https://www.laribouldingue.ca/products/catan-6e-edition-fr"
   }
  },
  {
   "name": "Le Roi des Cartes Valleyfield",
   "platform": "shopify",
   "ok": true,
-  "matches": 3,
-  "statuses": {
-   "in_stock": 1,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "POKEMON 30TH CELEBRATION MINI TIN 10CT DISPLAY",
-   "status": "in_stock",
-   "price": "$314.00",
-   "link": "https://tcgandgames.myshopify.com/products/pokemon-30th-celebration-mini-tin-10ct-display"
-  }
+  "matches": 0,
+  "statuses": {},
+  "example": null,
+  "raw_suggest": [
+   "Catable 2\" Ultra PRO - Charmander",
+   "Keeper of Fables [Throne of Eldraine]",
+   "Cable Guys",
+   "Sanctuary Cat [Dark Ascension]",
+   "Territorial Scythecat [Zendikar Rising]",
+   "Sabertooth Alley Cat [Ravnica: City of Guilds]",
+   "Warehouse Tabby [Wilds of Eldraine]",
+   "Cauldron Familiar [Throne of Eldraine]",
+   "Adorable Kitten [Unstable]",
+   "Adorable Kitten [Unsanctioned]"
+  ],
+  "raw_search_page": "ok"
  },
  {
   "name": "Le Valet d'Coeur",
   "platform": "magento",
-  "ok": true,
-  "matches": 1,
-  "statuses": {
-   "out_of_stock": 1
-  },
-  "example": {
-   "title": "Labyrinth Pokemon",
-   "status": "out_of_stock",
-   "price": "$39.99",
-   "link": "https://levalet.com/en/labyrinth-pokemon.html"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 403: Forbidden"
  },
  {
   "name": "Legends Warehouse",
+  "platform": "shopify",
+  "ok": true,
+  "matches": 6,
+  "statuses": {
+   "in_stock": 6
+  },
+  "example": {
+   "title": "CATAN - CITIES & KNIGHTS -  Legend of the Conquerors",
+   "status": "in_stock",
+   "price": "$38.95",
+   "link": "https://legendswarehouse.ca/products/catan-cities-knights-legend-of-the-conquerors"
+  }
+ },
+ {
+  "name": "Lvlup Games",
   "platform": "shopify",
   "ok": true,
   "matches": 10,
@@ -403,158 +501,108 @@
    "in_stock": 10
   },
   "example": {
-   "title": "POKEMON 30TH CELEBRATION BOOSTER BUNDLE",
+   "title": "Catan (6th Edition)",
    "status": "in_stock",
-   "price": "$107.99",
-   "link": "https://legendswarehouse.ca/products/pokemon-30th-celebration-booster-bundle"
-  }
- },
- {
-  "name": "Lvlup Games",
-  "platform": "shopify",
-  "ok": true,
-  "matches": 9,
-  "statuses": {
-   "preorder": 3,
-   "in_stock": 3,
-   "out_of_stock": 3
-  },
-  "example": {
-   "title": "RESTOCK PRE-ORDER | Pokemon 30th Celebration: Poster Collection *LIMIT 1 / PICK UP ONLY*",
-   "status": "preorder",
-   "price": "$30.00",
-   "link": "https://lvlupgames.ca/products/pkm-3othposter-3"
+   "price": "$56.95",
+   "link": "https://lvlupgames.ca/products/catan-6th-edition"
   }
  },
  {
   "name": "Mission: Fun & Games",
   "platform": "sitemap",
   "ok": true,
-  "matches": 7,
+  "matches": 8,
   "statuses": {
-   "out_of_stock": 4,
-   "in_stock": 3
+   "in_stock": 8
   },
   "example": {
-   "title": "Pokemon: Raikou - Quick Model Kit",
-   "status": "out_of_stock",
-   "price": "$14.95",
-   "link": "https://boardgames.ca/products/pokemon-raikou-quick-model-kit"
+   "title": "Catan - Zip!",
+   "status": "in_stock",
+   "price": "$27.95",
+   "link": "https://boardgames.ca/products/catan-zip"
   }
  },
  {
   "name": "Multizone Comics and Games",
   "platform": "shopify",
   "ok": true,
-  "matches": 8,
+  "matches": 10,
   "statuses": {
-   "in_stock": 1,
-   "out_of_stock": 7
+   "in_stock": 10
   },
   "example": {
-   "title": "Pokemon 30th Celebration Elite Trainer Box",
+   "title": "Catan",
    "status": "in_stock",
-   "price": "$249.99",
-   "link": "https://multizone.ca/products/pokemon-30th-celebration-elite-trainer-box"
+   "price": "$79.99",
+   "link": "https://multizone.ca/products/catan-eng"
   }
  },
  {
   "name": "Owls Hollow",
   "platform": "lightspeed",
   "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null
+  "matches": 7,
+  "statuses": {
+   "in_stock": 5,
+   "out_of_stock": 2
+  },
+  "example": {
+   "title": "CATAN: Base Game: 5-6 Player Extension - 6th ed.",
+   "status": "in_stock",
+   "price": "$42.99",
+   "link": "https://www.owlshollow.com/catan-base-game-5-6-player-extension-6th-ed.html"
+  }
  },
  {
   "name": "Pandora's Boox",
   "platform": "shopify",
-  "ok": true,
-  "matches": 6,
-  "statuses": {
-   "in_stock": 4,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "Pokemon: Labyrinth",
-   "status": "in_stock",
-   "price": "$34.95",
-   "link": "https://www.pandorasboox.ca/products/pokemon-labyrinth"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Pe Metawe Games",
   "platform": "square",
   "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null
+  "matches": 1,
+  "statuses": {
+   "in_stock": 1
+  },
+  "example": {
+   "title": "Catan - New Energies",
+   "status": "in_stock",
+   "price": "$89.99",
+   "link": "https://shop.pemetawe.com/product/catan-new-energies/C2N3HOWYGLBOY4VN27KZHSKU"
+  }
  },
  {
   "name": "Rain City Games",
   "platform": "shopify",
-  "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 5,
-   "preorder": 3,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "Pokemon - Pitch Black - Booster Pack",
-   "status": "in_stock",
-   "price": "$7.99",
-   "link": "https://www.raincity.games/products/pokemon-pitch-black-booster-pack"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Screen Free Games",
   "platform": "shopify",
-  "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 7,
-   "preorder": 1,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "Pokemon 30th Celebration - Poster Collection **Wave 2**",
-   "status": "in_stock",
-   "price": "$59.94",
-   "link": "https://screenfreegames.com/products/pokemon-30th-celebration-poster-collection-pre-order"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
+ },
+ {
+  "name": "Skaf Express",
+  "platform": "shopify",
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Studio Staja",
   "platform": "shopify",
-  "ok": true,
-  "matches": 3,
-  "statuses": {
-   "in_stock": 1,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "Pink Pokémon (print) - Sweet Loots",
-   "status": "in_stock",
-   "price": "$50.00",
-   "link": "https://staja.ca/products/pink-pokemon-print-sweet-loots"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Table Top Cafe",
   "platform": "shopify",
-  "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 8,
-   "out_of_stock": 2
-  },
-  "example": {
-   "title": "Pokemon ME05 Pitch Black Booster Bundle",
-   "status": "in_stock",
-   "price": "$54.99",
-   "link": "https://www.tabletopcafe.ca/products/pokemon-me05-pitch-black-booster-bundle"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Tadenac Games",
@@ -568,100 +616,73 @@
   "name": "The Connection Games & Hobbies",
   "platform": "crystalcommerce",
   "ok": true,
-  "matches": 18,
+  "matches": 7,
   "statuses": {
-   "out_of_stock": 16,
-   "in_stock": 2
+   "in_stock": 6,
+   "out_of_stock": 1
   },
   "example": {
-   "title": "Nintendo Switch Pokemon Sword + Pokemon Sword Expansion Pass [In Box/Case Complete]",
-   "status": "out_of_stock",
-   "price": "$159.98",
-   "link": "https://www.theconnectiongames.com/catalog/used_video_games-nintendo/nintendo_switch_pokemon_sword__pokemon_sword_expansion_pass_in_boxcase_complete/437187"
+   "title": "Catan 6th Edition",
+   "status": "in_stock",
+   "price": "$69.99",
+   "link": "https://www.theconnectiongames.com/catalog/board_games/catan_6th_edition/511799"
   }
  },
  {
   "name": "The Gamers Table",
   "platform": "shopify",
-  "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null,
-  "raw_suggest": [
-   "REGINE",
-   "Smash Up Big in Japan",
-   "DRAGON SHIELD SLEEVES MATTE CLEAR 100CT"
-  ],
-  "raw_search_page": "ok"
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "The Mana Lounge",
   "platform": "shopify",
-  "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 9,
-   "out_of_stock": 1
-  },
-  "example": {
-   "title": "Pokémon TCG: Scarlet & Violet-Twilight Masquerade Booster Pack",
-   "status": "in_stock",
-   "price": "$17.99",
-   "link": "https://www.manalounge.ca/products/pokemon-tcg-scarlet-violet-twilight-masquerade-booster-display-pack"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Toys On Fire",
   "platform": "odoo",
   "ok": true,
-  "matches": 38,
+  "matches": 39,
   "statuses": {
-   "in_stock": 38
+   "in_stock": 19,
+   "preorder": 1,
+   "out_of_stock": 19
   },
   "example": {
-   "title": "Pokemon Trading Card Game: 30th Celebration Elite Trainer Box",
+   "title": "Clear Board Game Sleeves: Catan English (56mm x 82mm)",
    "status": "in_stock",
-   "price": "$199.95",
-   "link": "https://www.toysonfire.ca/shop/product/pokemon-trading-card-game-30th-celebration-elite-trainer-box-152608"
+   "price": "$4.95",
+   "link": "https://www.toysonfire.ca/shop/product/clear-board-game-sleeves-catan-english-56mm-x-82mm-94465"
   }
  },
  {
   "name": "Victory Pints Games",
   "platform": "square",
   "ok": true,
-  "matches": 0,
-  "statuses": {},
-  "example": null
+  "matches": 11,
+  "statuses": {
+   "in_stock": 7,
+   "out_of_stock": 4
+  },
+  "example": {
+   "title": "Catan Traders and Barbarians",
+   "status": "in_stock",
+   "price": "$64.99",
+   "link": "https://www.victorypints.ca/product/catan-traders-and-barbarians/2919"
+  }
  },
  {
   "name": "WiredVillage Boardgames",
   "platform": "shopify",
-  "ok": true,
-  "matches": 9,
-  "statuses": {
-   "in_stock": 8,
-   "out_of_stock": 1
-  },
-  "example": {
-   "title": "Pokémon Scarlet And Violet Paradox Rift Sleeved Booster",
-   "status": "in_stock",
-   "price": "$14.99",
-   "link": "https://wiredvillagegames.com/products/pokemon-scarlet-and-violet-paradox-rift-sleeved-booster"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  },
  {
   "name": "Wood For Sheep",
   "platform": "shopify",
-  "ok": true,
-  "matches": 10,
-  "statuses": {
-   "in_stock": 10
-  },
-  "example": {
-   "title": "Pokemon Mega Evolution Perfect Order Checklane Blister",
-   "status": "in_stock",
-   "price": "$8.49",
-   "link": "https://www.woodforsheep.ca/products/pokemon-mega-evolution-perfect-order-checklane-blister-1-chosen-at-random"
-  }
+  "ok": false,
+  "error": "HTTPError: HTTP Error 429: Too Many Requests"
  }
 ]
