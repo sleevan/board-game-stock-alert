@@ -286,7 +286,13 @@
     },
     {
       "title": "Sleeping Gods",
-      "added": "2026-12-03T02:05:40Z"
+      "added": "2026-12-03T02:05:40Z",
+      "hidden": [
+        {
+          "store": "Arctic Board Games",
+          "title": "Sleeping Gods: Dungeons"
+        }
+      ]
     }
   ],
   "stores": [
