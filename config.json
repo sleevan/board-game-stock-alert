@@ -259,11 +259,15 @@
     },
     {
       "title": "Sorcery Gothic",
-      "added": "2026-12-03T19:15:52Z"
+      "added": "2026-12-03T19:15:52Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-12-03T19:19:38Z"
     },
     {
       "title": "Sorcery Beta Booster",
-      "added": "2026-12-03T19:16:28Z"
+      "added": "2026-12-03T19:16:28Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-12-03T19:19:39Z"
     }
   ],
   "stores": [
