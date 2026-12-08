@@ -329,7 +329,9 @@
     },
     {
       "title": "Pan Am",
-      "added": "2026-12-08T20:10:52Z"
+      "added": "2026-12-08T20:10:52Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-12-08T20:11:13Z"
     }
   ],
   "stores": [
