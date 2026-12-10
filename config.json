@@ -330,8 +330,9 @@
     {
       "title": "Pan Am",
       "added": "2026-12-08T20:10:52Z",
-      "publisher_lookup": "not_found",
-      "publisher_checked": "2026-12-09T20:30:21Z"
+      "publisher": "Funko Games",
+      "publisher_source": "Board Game Bliss",
+      "publisher_listing": "Pan Am"
     }
   ],
   "stores": [
