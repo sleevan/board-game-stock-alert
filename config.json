@@ -339,7 +339,13 @@
       "added": "2026-12-11T00:34:22Z",
       "publisher": "GMT Games",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Holland '44: Operation Market-Garden (2nd Printing)"
+      "publisher_listing": "Holland '44: Operation Market-Garden (2nd Printing)",
+      "hidden": [
+        {
+          "store": "Mission: Fun & Games",
+          "title": "Holland '44: Second Edition"
+        }
+      ]
     }
   ],
   "stores": [
