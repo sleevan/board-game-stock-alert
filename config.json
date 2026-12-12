@@ -249,7 +249,13 @@
       "added": "2026-11-30T19:44:27Z",
       "publisher": "Earthborne Games",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Hubworld: Aidalon *PRE-ORDER*"
+      "publisher_listing": "Hubworld: Aidalon *PRE-ORDER*",
+      "hidden": [
+        {
+          "store": "Board Game Emporium",
+          "title": "Hubworld: Aidalon - Preview Deck (Pre-Order)"
+        }
+      ]
     },
     {
       "title": "Sorcery Playmat",
