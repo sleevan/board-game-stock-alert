@@ -308,7 +308,8 @@
         },
         {
           "url": "https://tabletopgiant.ca/collections/sorcery-sealed/products/beta-booster-pack",
-          "added": "2026-12-16T18:39:15Z"
+          "added": "2026-12-16T18:39:15Z",
+          "store_ok": true
         }
       ]
     },
@@ -629,6 +630,11 @@
       "url": "https://www.tabletopcafe.ca",
       "platform": "shopify",
       "shipping": "No Flat Rate"
+    },
+    {
+      "name": "Tabletop Giant",
+      "url": "https://tabletopgiant.ca",
+      "platform": "shopify"
     },
     {
       "name": "Tadenac Games",
