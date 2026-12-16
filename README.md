@@ -12,6 +12,7 @@ You don't need product links. Give it a title (publisher optional) and it search
 
 - Add a game by title. Its publisher is looked up on Board Game Bliss automatically.
 - See, per game, which stores have it in stock, sold out, or on pre-order, with links and prices.
+- Add a link to a listing the search missed: open the game and choose **Add a link**.
 - Stop watching a game.
 - Start a check right away with **Check now**.
 - Switch stores on or off, remove them, and see which couldn't be checked (the Stores section opens when you click its heading).
@@ -55,13 +56,18 @@ To add a store, add `{ "name": "Store Name", "url": "https://store.ca", "platfor
 
 To confirm every store's search is working, run the **Test store searches** workflow in the Actions tab. It searches every store for a common game (Catan by default) and sends no email. Results are saved to `store-verify.json`.
 
-For a store that can't be searched, you can watch a single product page once it exists:
+## Adding a listing the search missed
 
-```json
-"product_urls": [
-  { "name": "Thirty Years of Misery @ Some Store", "url": "https://somestore.ca/item/12345" }
-]
-```
+Open a game on the web page, choose **Add a link**, and paste the address of its page at the store. A check starts right away, and from then on the link is checked every time, with the same rules: you're emailed when it's in stock, and pre-orders never count.
+
+- The store doesn't have to be on the store list. Links at a store you've switched off aren't checked.
+- The title isn't compared with the game's, so it works for listings under a different name or misspelled. Excluded words, publisher and removed listings don't apply to a link either.
+- If the search later finds the same page, it's shown and emailed once, not twice.
+- On Shopify stores, keep `?variant=…` in the link to watch one version (such as the English edition) only.
+- Hover over the listing and click its **×** to remove the link.
+- If a link shows **Check failed**, the reason is beside it. Some stores (Amazon, Imaginaire, Amazing Stories, Geek Stop Games) block automated checks, so links there may not work.
+
+Links are saved in `config.json` under the game: `"urls": [{ "url": "https://store.ca/products/the-game" }]`. For a page whose stock can't be read, an entry under the top-level `"product_urls"` can name the wording to look for with `"in_stock_text"` or `"out_of_stock_text"`.
 
 ## Shipping
 
@@ -118,6 +124,7 @@ Requires Python 3.9+. Copy `.env.example` to `.env` and fill it in.
 |---|---|
 | `python stock_alert.py add "Title" --publisher "Publisher"` | Watch a game |
 | `python stock_alert.py remove "Title"` | Stop watching |
+| `python stock_alert.py add-url "Title" https://…` | Add a link the search missed (`remove-url` removes it) |
 | `python stock_alert.py list` | Show games and stores |
 | `python stock_alert.py` | Check once; email if something came into stock |
 | `python stock_alert.py --dry-run` | Show what it finds; no email, nothing saved |

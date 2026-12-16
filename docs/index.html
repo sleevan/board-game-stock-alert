@@ -60,7 +60,7 @@ section { display: grid; gap: 14px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
 label { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; }
 .hint { font-weight: 400; color: var(--muted); }
-input[type=text], input[type=password] {
+input[type=text], input[type=password], input[type=url] {
   width: 100%; font: 400 1rem var(--body); color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px;
 }
@@ -131,6 +131,11 @@ details > summary::-webkit-details-marker { display: none; }
 .ask-where { color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .ask-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .banner { border: 1.5px solid var(--warn); background: var(--pre-bg); color: var(--ink); border-radius: 6px; padding: 10px 14px; font-weight: 600; }
+.gfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.linkform { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.linkrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.linkrow input { flex: 1 1 260px; width: auto; min-width: 0; padding: 7px 10px; }
+.linkform .msg { margin: 0; min-height: 0; }
 .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .92rem; }
 
 /* Stores */
@@ -329,11 +334,11 @@ const shipOf = name => ((config && config.stores) || []).find(s => s.name === na
 const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h10A1.5 1.5 0 0 1 15 5.5V8h2.6a1.5 1.5 0 0 1 1.2.6l2.9 3.8c.2.3.3.6.3.9v3.2a1.5 1.5 0 0 1-1.5 1.5h-.8a2.75 2.75 0 0 1-5.4 0H9.7a2.75 2.75 0 0 1-5.4 0h-.8A1.5 1.5 0 0 1 2 16.5v-11Zm2 .5v10h.6a2.75 2.75 0 0 1 4.8 0H13V6H4Zm11 4v6h.3a2.75 2.75 0 0 1 4.7-.6V13.5L17.4 10H15ZM7 16.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm10 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>';
 const priceShip = (price, store) => {
   const sh = shipOf(store);
-  const icon = sh ? `<button type="button" class="ship" aria-label="Shipping: ${esc(sh)}" aria-expanded="false">${TRUCK}<span class="tip" role="tooltip">${esc(sh)}</span></button>` : "";
+  const icon = sh ? `<button type="button" class="ship" aria-label="Shipping: ${esc(sh)}" aria-expanded="false">${TRUCK}<span class="tip" role="tooltip">${esc(sh)}</span></button>` : price ? `<span style="width:26px"></span>` : "";
   return `<span class="pricewrap">${esc(price || "")}${icon}</span>`;
 };
 const priceNum = p => { const m = String(p || "").replace(/,/g, "").match(/\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : Infinity; };
-const STATUS_ORDER = ["in_stock", "preorder", "out_of_stock", "not_listed", "unknown"];
+const STATUS_ORDER = ["in_stock", "preorder", "out_of_stock", "not_listed", "unknown", "pending"];
 const byStatusThenPrice = (a, b) => (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)) || (priceNum(a.price) - priceNum(b.price));
 const shown = (() => { try { const v = JSON.parse(localStorage.getItem("gsw_filters") || "null"); if (v) return new Set(v); } catch {} return new Set(["in_stock", "preorder", "out_of_stock"]); })();
 const openState = new Map();   // game title -> open/closed, once you've toggled it
@@ -347,7 +352,15 @@ const isQuoted = t => t.length >= 2 && QUOTE_CHARS.includes(t[0]) && QUOTE_CHARS
 const cleanTitle = g => isQuoted(g.title) ? g.title.slice(1, -1).trim() : g.title;
 const isExact = g => !!g.exact || isQuoted(g.title);
 const listingTitle = r => (r.detail || "").replace(/^found /, "").replace(/^"|"$/g, "");
-const isHidden = (g, r) => (g.hidden || []).some(h => h.store === r.store && norm(h.title) === norm(listingTitle(r)));
+const isHidden = (g, r) => !r.manual && (g.hidden || []).some(h => h.store === r.store && norm(h.title) === norm(listingTitle(r)));
+// Links added by hand (game.urls). linkKey: the same product page however its link is written (same rule as link_key in stock_alert.py).
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+const linkKey = u => {
+  try { let p = new URL(u).pathname.replace(/\/+$/, "").toLowerCase(); if (p.includes("/products/")) p = "/products/" + p.split("/products/").pop(); return hostOf(u) + p; }
+  catch { return ""; }
+};
+const storeForUrl = u => { const h = hostOf(u); return (config.stores || []).find(s => { const o = hostOf(s.url); return h && o && (h === o || h.endsWith("." + o) || o.endsWith("." + h)); }); };
+const linkDrafts = new Map();   // game title -> text typed in its open "Add a link" form (kept when the list redraws)
 const norm = s => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function ago(iso) {
@@ -357,10 +370,12 @@ function ago(iso) {
   const h = Math.round(m / 60); if (h < 48) return `${h} h ago`;
   return new Date(iso).toLocaleDateString();
 }
-const LABEL = { in_stock: ["In stock", "in"], preorder: ["Pre-order", "pre"], out_of_stock: ["Sold out", "out"], not_listed: ["Not listed", "none"], unknown: ["Check failed", "wait"] };
+const LABEL = { in_stock: ["In stock", "in"], preorder: ["Pre-order", "pre"], out_of_stock: ["Sold out", "out"], not_listed: ["Not listed", "none"], unknown: ["Check failed", "wait"], pending: ["Waiting", "wait"] };
 
 function render() {
   if (!config) return;
+  const active0 = document.activeElement, typing = active0?.closest?.(".linkform") && active0.matches("input")
+    ? { title: active0.closest("details.game").dataset.title, at: active0.selectionStart } : null;
   const games = config.games || [];
   const stores = config.stores || [];
   const searchable = stores.filter(s => s.platform && s.enabled !== false);
@@ -381,7 +396,7 @@ function render() {
     const RANK = { in_stock: 0, out_of_stock: 1, preorder: 2 };
     const rowsFor = g => {
       const accepted = new Set((g.accept || []).map(norm));
-      return watches.filter(w => norm(w.game) === norm(g.title) && (known.has(w.store) || !w.store_url || (config.product_urls || []).some(u => u.url === w.store_url))
+      const found = watches.filter(w => !w.url && norm(w.game) === norm(g.title) && (known.has(w.store) || !w.store_url || (config.product_urls || []).some(u => u.url === w.store_url))
         && (!g.added || !w.checked || w.checked >= g.added))
         .map(w => {
           // A "same game?" match you've confirmed shows as that store's listing right away.
@@ -392,6 +407,16 @@ function render() {
           if ((RANK[yes.status] ?? 9) > current) return w;
           return { ...w, status: yes.status, price: yes.price, link: yes.link, detail: `found "${yes.title}"` };
         });
+      // Links you added: always shown, and they replace the search's own row for the same page.
+      const links = (g.urls || []).filter(u => storeForUrl(u.url)?.enabled !== false).map(u => {
+        const w = watches.find(x => x.url === u.url && norm(x.game) === norm(g.title) && (!u.added || x.checked >= u.added));
+        const same = found.find(r => r.link && linkKey(r.link) === linkKey(u.url));
+        const r = w && w.status !== "unknown" ? w : same || w || { status: "pending" };
+        return { ...r, manual: true, possible: [], url: u.url, link: u.url, store: storeForUrl(u.url)?.name || hostOf(u.url), error: w?.error };
+      });
+      const keys = new Set(links.map(r => linkKey(r.url)));
+      return [...links, ...found.filter(r => !r.link || !keys.has(linkKey(r.link)))
+        .map(r => (r.possible || []).length ? { ...r, possible: r.possible.filter(pm => !pm.link || !keys.has(linkKey(pm.link))) } : r)];
     };
     // Card order: any in stock, then any pre-order, then only sold out, then not listed anywhere (your order within each group).
     const groupOf = g => {
@@ -415,8 +440,10 @@ function render() {
       const visibleRows = rows.filter(r => !isHidden(g, r));   // listings you removed with the x don't count
       const count = k => visibleRows.filter(r => r.status === k).length;
       const inStock = visibleRows.filter(r => r.status === "in_stock");
-      const allListed = rows.filter(r => ["in_stock", "preorder", "out_of_stock"].includes(r.status) && !isHidden(g, r));
-      const listed = allListed.filter(r => shown.has(r.status)).sort(byStatusThenPrice);
+      const LISTED = ["in_stock", "preorder", "out_of_stock"];
+      const searched = rows.filter(r => !r.manual).length;
+      const allListed = rows.filter(r => (r.manual || LISTED.includes(r.status)) && !isHidden(g, r));
+      const listed = allListed.filter(r => shown.has(r.status) || !LISTED.includes(r.status)).sort(byStatusThenPrice);
       // Filters: hide the whole game when every listing it has is a status you've switched off
       // (games waiting for confirmations stay visible so those prompts aren't missed).
       if (allListed.length && !listed.length && !askList.length) { filteredOut++; return; }
@@ -457,13 +484,23 @@ function render() {
           </div>` : ""}
           ${listed.length ? `<div class="listing">${listed.map(r => `<div class="lrow">
               <span class="chip ${LABEL[r.status][1]}">${LABEL[r.status][0]}</span>
-              <span class="found"><span class="store">${esc(r.store)}</span> · ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc((r.detail || "").replace(/^found /, "").replace(/^"|"$/g, "")) || "View listing"}</a>` : ""}</span>
+              <span class="found"><span class="store">${esc(r.store)}</span> · ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(rowTitle(r))}</a>` : ""}${rowNote(r)}</span>
               <span class="price">${priceShip(r.price, r.store)}</span>
-              <button type="button" class="xrm" data-hide-game="${idx}" data-hide-store="${esc(r.store)}" data-hide-title="${esc(listingTitle(r))}" aria-label="Remove this listing" title="Remove this listing">&times;</button></div>`).join("")}</div>`
+              ${r.manual ? `<button type="button" class="xrm" data-unlink-game="${idx}" data-unlink-url="${esc(r.url)}" aria-label="Remove this link" title="Remove this link">&times;</button>`
+                : `<button type="button" class="xrm" data-hide-game="${idx}" data-hide-store="${esc(r.store)}" data-hide-title="${esc(listingTitle(r))}" aria-label="Remove this listing" title="Remove this listing">&times;</button>`}</div>`).join("")}</div>`
             : allListed.length ? `<p class="empty">${allListed.length} listing${allListed.length > 1 ? "s" : ""} hidden by the filters above.</p>`
-            : `<p class="empty">${rows.length ? `No store lists it yet. Searched ${rows.length} stores ${esc(ago(state.updated))}.` : "Added. The next check will search every store for it."}</p>`}
-          <div class="confirm" data-idx="${idx}">
-            <button type="button" class="danger small" data-act="ask">Stop watching</button>
+            : `<p class="empty">${searched ? `No store lists it yet. Searched ${searched} stores ${esc(ago(state.updated))}.` : "Added. The next check will search every store for it."}</p>`}
+          ${linkDrafts.has(norm(g.title)) ? `<form class="linkform" data-game="${idx}" autocomplete="off" novalidate>
+            <label for="link-${idx}" style="margin:0">Product page link <span class="hint">for a listing the search missed</span></label>
+            <div class="linkrow"><input type="url" id="link-${idx}" inputmode="url" placeholder="https://store.ca/products/the-game" value="${esc(linkDrafts.get(norm(g.title)))}">
+              <button type="submit" class="small">Add link</button><button type="button" class="ghost small" data-link-cancel>Cancel</button></div>
+            <p class="msg" role="status"></p>
+          </form>` : ""}
+          <div class="gfoot">
+            ${linkDrafts.has(norm(g.title)) ? "<span></span>" : `<button type="button" class="ghost small" data-link-open="${idx}" id="linkopen-${idx}">Add a link</button>`}
+            <div class="confirm" data-idx="${idx}">
+              <button type="button" class="danger small" data-act="ask">Stop watching</button>
+            </div>
           </div>
         </div>`;
       box.appendChild(el);
@@ -471,6 +508,10 @@ function render() {
     if (filteredOut) box.insertAdjacentHTML("beforeend", `<p class="empty">${filteredOut} game${filteredOut > 1 ? "s" : ""} hidden by the filters above.</p>`);
   }
 
+  if (typing) {   // the list was redrawn while you were typing a link: put the cursor back
+    const again = [...document.querySelectorAll("#games details.game")].find(d => d.dataset.title === typing.title)?.querySelector(".linkform input");
+    if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(typing.at, typing.at); } catch {} }
+  }
   updateToggleAll();
   const banner = $("askBanner");
   banner.hidden = !totalAsks;
@@ -492,6 +533,17 @@ function render() {
     const rm = `<button type="button" class="rm" data-remove="${esc(s.name)}" id="rm-${i}" aria-label="Remove ${esc(s.name)}" title="Remove store">&times;</button>`;
     return `<div class="store-row${s.platform && !on ? " is-off" : ""}"><i class="dot ${cls}"></i><span class="nm"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${why ? `<span class="why">${esc(why)}</span>` : ""}</span><span class="ctrls">${sw}${rm}</span></div>`;
   }).join("");
+}
+
+function rowTitle(r) {
+  if (/^found "/.test(r.detail || "")) return listingTitle(r) || "View listing";
+  if (!r.manual) return listingTitle(r) || "View listing";
+  try { const u = new URL(r.url); return decodeURIComponent(u.pathname.replace(/\/+$/, "").split("/").pop()) || u.hostname; } catch { return "View listing"; }
+}
+function rowNote(r) {
+  if (!r.manual) return "";
+  const why = r.status === "pending" ? "will be checked next time" : r.status === "unknown" ? r.error : r.status === "not_listed" ? r.detail : "";
+  return ` · added by you${why ? ` (${esc(why)})` : ""}`;
 }
 
 function publisherText(g) {
@@ -599,6 +651,77 @@ $("games").addEventListener("click", async e => {
     msg.innerHTML = `Removed ${esc(entry.store)} listing. <button type="button" class="ghost small" id="undoHide">Undo</button>`;
     $("undoHide").onclick = async () => {
       try { await setHidden(g.title, entry, false); render(); msg.className = "msg ok"; msg.textContent = "Listing restored."; }
+      catch (err) { msg.className = "msg err"; msg.textContent = explain(err); }
+    };
+  } catch (err) { b.disabled = false; msg.className = "msg err"; msg.textContent = explain(err); showSetup(err); }
+});
+
+// Links added by hand
+const gameKey = el => el.closest("details.game").dataset.title;
+$("games").addEventListener("click", e => {
+  const open = e.target.closest("button[data-link-open]"), cancel = e.target.closest("button[data-link-cancel]");
+  if (!open && !cancel) return;
+  const key = gameKey(open || cancel);
+  open ? linkDrafts.set(key, "") : linkDrafts.delete(key);
+  render();
+  const card = [...document.querySelectorAll("#games details.game")].find(d => d.dataset.title === key);
+  card?.querySelector(open ? ".linkform input" : "[data-link-open]")?.focus();
+});
+$("games").addEventListener("input", e => { const f = e.target.closest(".linkform"); if (f) linkDrafts.set(gameKey(f), e.target.value); });
+
+// Tidy a pasted link: drop #… and tracking codes, keep anything that picks the product (like ?variant=).
+function tidyLink(text) {
+  let t = text.trim(); if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
+  let u; try { u = new URL(t); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || !u.pathname.replace(/\//g, "") && !u.search) return null;
+  u.hash = "";
+  [...u.searchParams.keys()].forEach(k => { if (/^(utm_|_pos$|_sid$|_ss$|_psq$|_fid$|_v$|pr_|fbclid$|gclid$|srsltid$|ref$|mc_)/i.test(k)) u.searchParams.delete(k); });
+  return u.href;
+}
+async function setLink(gameTitle, entry, add) {
+  await refreshConfig();
+  const games = config.games.map(x => {
+    if (norm(x.title) !== norm(gameTitle)) return x;
+    const urls = (x.urls || []).filter(u => u.url !== entry.url);
+    if (add) urls.push(entry);
+    const y = { ...x, urls }; if (!urls.length) delete y.urls; return y;
+  });
+  await writeConfig({ ...config, games }, `${add ? "Add" : "Remove"} ${hostOf(entry.url)} link for ${gameTitle}`);
+}
+$("games").addEventListener("submit", async e => {
+  const form = e.target.closest(".linkform"); if (!form) return;
+  e.preventDefault();
+  const g = config.games[+form.dataset.game], key = gameKey(form), msg = form.querySelector(".msg");
+  const fail = text => { msg.className = "msg err"; msg.textContent = text; };
+  const url = tidyLink(form.querySelector("input").value);
+  if (!url) return fail("Paste the full link to the game's page at the store.");
+  const store = storeForUrl(url);
+  if (store && store.enabled === false) return fail(`${store.name} is switched off. Switch it on under Stores first.`);
+  if ((g.urls || []).some(u => u.url === url)) return fail("That link is already on this game.");
+  const listedBySearch = Object.values(state.watches || {}).some(w => !w.url && norm(w.game) === norm(g.title) && w.link && linkKey(w.link) === linkKey(url) && !isHidden(g, w));
+  if (listedBySearch && !new URL(url).searchParams.has("variant")) return fail("The search already found that listing for this game.");
+  if (!getToken()) { fail("Saving changes needs a GitHub token. Set it up below."); showSetup(); return; }
+  form.querySelectorAll("button, input").forEach(b => b.disabled = true); msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    await setLink(g.title, { url, added: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, true);
+    linkDrafts.delete(key);
+    render();
+    startCheck(true, "Link added · checking");
+  } catch (err) { form.querySelectorAll("button, input").forEach(b => b.disabled = false); fail(explain(err)); showSetup(err); }
+});
+$("games").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-unlink-url]"); if (!b) return;
+  const msg = $("checkMsg");
+  if (!getToken()) { msg.className = "msg err"; msg.textContent = "Removing a link needs a GitHub token. Set it up below."; showSetup(); return; }
+  const g = config.games[+b.dataset.unlinkGame], entry = (g.urls || []).find(u => u.url === b.dataset.unlinkUrl);
+  b.disabled = true;
+  try {
+    await setLink(g.title, entry, false);
+    render();
+    msg.className = "msg ok";
+    msg.innerHTML = `Removed ${esc(hostOf(entry.url))} link. <button type="button" class="ghost small" id="undoLink">Undo</button>`;
+    $("undoLink").onclick = async () => {
+      try { await setLink(g.title, entry, true); render(); msg.className = "msg ok"; msg.textContent = "Link restored."; }
       catch (err) { msg.className = "msg err"; msg.textContent = explain(err); }
     };
   } catch (err) { b.disabled = false; msg.className = "msg err"; msg.textContent = explain(err); showSetup(err); }
@@ -720,7 +843,8 @@ async function startCheck(quiet, label) {
     msg.className = "msg ok"; msg.title = "";
     watchRun(since, label || "Checking stores");
   } catch (err) {
-    if (quiet) { if (!label) { msg.className = "msg"; msg.textContent = "Added. It will be searched on the next scheduled check."; } }
+    if (quiet) { if (!label) { msg.className = "msg"; msg.textContent = "Added. It will be searched on the next scheduled check."; }
+      else { msg.className = "msg"; msg.textContent = "Couldn't start a check now. The next scheduled one will update the results."; } }
     else {
       msg.className = "msg err";
       msg.textContent = err.status === 403 ? "The token needs Actions: Read and write to start a check." : explain(err);

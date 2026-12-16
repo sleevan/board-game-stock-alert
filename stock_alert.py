@@ -8,14 +8,16 @@ Pre-orders and backorders never trigger an email.
 You give it game titles (publisher optional). It searches each store's
 catalogue by title, so it finds a game as soon as a store lists it - you
 don't need product links. Store search works on Shopify stores, which covers
-most Canadian hobby-game shops. Known product links on other stores can be
-added under "product_urls" in config.json.
+most Canadian hobby-game shops. If the search misses a listing, add its link
+to the game with add-url (or "Add a link" on the web page).
 
 Standard library only - no pip installs needed.
 
 Usage:
     python stock_alert.py add "Thirty Years of Misery" --publisher "VUCA Simulations"
     python stock_alert.py remove "Thirty Years of Misery"
+    python stock_alert.py add-url "Thirty Years of Misery" https://somestore.ca/products/misery
+    python stock_alert.py remove-url "Thirty Years of Misery" https://somestore.ca/products/misery
     python stock_alert.py list
     python stock_alert.py              # check once (what the scheduler runs)
     python stock_alert.py --dry-run    # show what it sees; no email, no state saved
@@ -303,7 +305,7 @@ def fastsimon_ids(base):
     return _fastsimon_ids[base]
 
 
-def fastsimon_search(base, query, ids=None):
+def fastsimon_search(base, query, ids=None, any_title=False):
     """[(handle, item)] from a store's Fast Simon search, or [] if the store doesn't use it.
     Raises SearchUnavailable if Fast Simon is set up for the store but doesn't answer."""
     ids = ids or fastsimon_ids(base)
@@ -325,7 +327,7 @@ def fastsimon_search(base, query, ids=None):
     out = []
     for item in d.get("items") or []:
         title, link = item.get("l", ""), item.get("u", "")
-        if "/products/" in link and title_candidate(title, query):
+        if "/products/" in link and (any_title or title_candidate(title, query)):
             out.append((link.split("/products/")[-1].split("?")[0], item))
     return out
 
@@ -906,87 +908,199 @@ def classify(values):
 
 
 LD_JSON_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
-META_RE = re.compile(r'<meta[^>]+(?:property|name|itemprop)=["\'][^"\']*availability[^"\']*["\'][^>]*>', re.I)
+META_RE = re.compile(r'<(?:meta|link)[^>]+(?:property|name|itemprop)=["\'][^"\']*availability[^"\']*["\'][^>]*>', re.I)
 CONTENT_RE = re.compile(r'(?:content|href)=["\']([^"\']+)["\']', re.I)
-# Pre-order wording on a button or label, e.g. <button>Pre-order now</button>
-PREORDER_BUTTON_RE = re.compile(r">\s*(?:pre[\s\-]?order|back[\s\-]?order)[^<]{0,20}<", re.I)
+# Pre-order wording on an actual button, e.g. <button>Pre-order now</button>. Menu links such as
+# <a>Pre-Orders</a> appear on every page of many stores, so they don't count.
+PREORDER_BUTTON_RE = re.compile(
+    r"<button\b[^>]*>(?:(?!</button>).){0,400}?\b(?:pre[\s\-]?order|back[\s\-]?order)(?!s)"
+    r"|<input\b[^>]*\bvalue=[\"'](?:pre[\s\-]?order|back[\s\-]?order)(?!s)", re.I | re.S)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
+OG_TITLE_RE = re.compile(r'<meta[^>]+property=["\']og:title["\'][^>]*>', re.I)
+H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.S | re.I)
 
 
-def _walk(obj):
+def _walk(obj, skip=()):
     if isinstance(obj, dict):
         yield obj
-        for v in obj.values():
-            yield from _walk(v)
+        for k, v in obj.items():
+            if k not in skip:
+                yield from _walk(v, skip)
     elif isinstance(obj, list):
         for item in obj:
-            yield from _walk(item)
+            yield from _walk(item, skip)
+
+
+def page_titles(html):
+    """Names a product page gives itself, most reliable first."""
+    h1 = H1_RE.search(html)
+    og = OG_TITLE_RE.search(html)
+    og = re.search(r'content="([^"]+)"|content=\'([^\']+)\'', og.group(0)) if og else None
+    title = TITLE_RE.search(html)
+    found = [_clean(h1.group(1)) if h1 else "", _clean(og.group(1) or og.group(2)) if og else "",
+             _clean(title.group(1)) if title else ""]
+    return [t for t in found if t]
+
+
+def page_product(html):
+    """The page's own product from its structured data: (name, [availability], price) or None.
+    Pages often describe related products too; the one named like the page itself wins."""
+    products = []
+    for block in LD_JSON_RE.findall(html):
+        try:
+            data = json.loads(block.strip(), strict=False)
+        except ValueError:
+            continue
+        for node in _walk(data, skip=("isRelatedTo", "isSimilarTo", "hasVariant")):
+            kinds = node.get("@type")
+            if {"Product", "ProductGroup"} & set(kinds if isinstance(kinds, list) else [str(kinds)]):
+                products.append(node)
+    if not products:
+        return None
+    titles = [normalize(t) for t in page_titles(html)]
+    def named_like_page(node):
+        name = normalize(htmllib.unescape(str(node.get("name") or "")))
+        return bool(name) and any(name == t or f" {name} " in f" {t} " for t in titles)
+    product = next((n for n in products if named_like_page(n)), products[0])
+    availabilities, price = [], None
+    for node in _walk(product, skip=("isRelatedTo", "isSimilarTo")):
+        if isinstance(node.get("availability"), str):
+            availabilities.append(node["availability"])
+            amount = node.get("price", node.get("lowPrice"))
+            if price is None and amount not in (None, ""):
+                currency = node.get("priceCurrency") or "CAD"
+                value = price_value(amount)
+                if value != float("inf"):
+                    price = f"${value:.2f}" + ("" if currency == "CAD" else f" {currency}")
+    return _clean(str(product.get("name") or "")), availabilities, price
 
 
 def page_looks_like_preorder(html):
-    title = TITLE_RE.search(html)
-    if title and PREORDER_RE.search(title.group(1)):
+    if any(PREORDER_RE.search(t) for t in page_titles(html)):
         return True
-    return bool(PREORDER_BUTTON_RE.search(html))
+    return bool(PREORDER_BUTTON_RE.search(re.sub(r"<!--.*?-->", "", html, flags=re.S)))
 
 
 def status_from_html(html, watch):
-    if page_looks_like_preorder(html):
-        return PREORDER, None, "page shows pre-order"
+    """(status, price, how) read from a product page."""
+    product = page_product(html)
+    name = (product and product[0]) or next(iter(page_titles(html)), "")
+    found = f'found "{name}"' if name else "product page"
+    price = product[2] if product else None
+    if PREORDER_RE.search(name) or page_looks_like_preorder(html):
+        return PREORDER, price, found
 
     out_text = (watch.get("out_of_stock_text") or "").lower()
     in_text = (watch.get("in_stock_text") or "").lower()
     page = html.lower()
     if out_text or in_text:
         if out_text and out_text in page:
-            return OUT_OF_STOCK, None, f'page contains "{watch["out_of_stock_text"]}"'
+            return OUT_OF_STOCK, price, f'page contains "{watch["out_of_stock_text"]}"'
         if in_text and in_text in page:
-            return IN_STOCK, None, f'page contains "{watch["in_stock_text"]}"'
+            return IN_STOCK, price, f'page contains "{watch["in_stock_text"]}"'
         if out_text and not in_text:
-            return IN_STOCK, None, f'"{watch["out_of_stock_text"]}" no longer on page'
-
-    availabilities, price = [], None
-    for block in LD_JSON_RE.findall(html):
-        try:
-            data = json.loads(block.strip())
-        except ValueError:
-            continue
-        for node in _walk(data):
-            av = node.get("availability")
-            if isinstance(av, str):
-                availabilities.append(av)
-                if price is None and node.get("price") not in (None, ""):
-                    price = f"{node['price']} {node.get('priceCurrency', '')}".strip()
-    status = classify(availabilities)
-    if status:
-        return status, price, "structured product data"
+            return IN_STOCK, price, f'"{watch["out_of_stock_text"]}" no longer on page'
 
     metas = [m.group(1) for tag in META_RE.findall(html) if (m := CONTENT_RE.search(tag))]
-    status = classify(metas)
-    if status:
-        return status, None, "page meta tags"
-    return UNKNOWN, None, "couldn't find stock info - add in_stock_text / out_of_stock_text to config.json"
+    # WooCommerce's stock line: <p class="stock out-of-stock">Out of stock</p>
+    woo = re.search(r'<p class="stock (in-stock|out-of-stock|available-on-backorder)', html)
+    woo = {"in-stock": "instock", "out-of-stock": "outofstock"}.get(woo.group(1), "backorder") if woo else None
+    for values in (product[1] if product else [], [woo] if woo else [], metas[:1]):
+        status = classify(values)
+        if status:
+            return status, price, found
+    return UNKNOWN, None, "couldn't find stock information on that page"
+
+
+def link_key(url):
+    """The same product page however its link is written: ignores www, http/https, query, trailing slash,
+    and on /products/ pages (Shopify) any collection or language in front. The web page has the same rule."""
+    parts = urlsplit(url or "")
+    path = parts.path.rstrip("/").lower()
+    if "/products/" in path:
+        path = "/products/" + path.split("/products/")[-1]
+    return (parts.hostname or "").removeprefix("www.") + path
+
+
+def store_for_url(url, stores):
+    """The configured store a link belongs to, or None."""
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    for st in stores:
+        own = (urlsplit(st["url"]).hostname or "").removeprefix("www.")
+        if host and own and (host == own or host.endswith("." + own) or own.endswith("." + host)):
+            return st
+    return None
+
+
+def shopify_url_product(base, handle):
+    """Product data for a Shopify link, waiting out "too many requests" a couple of times."""
+    for attempt in range(3):
+        wait = _shopify_pause_until[0] - time.time()
+        if wait > 0:
+            time.sleep(min(wait, 60))
+        try:
+            with PLATFORM_SLOTS["shopify"]:
+                return shopify_product(base, handle)
+        except HTTPError as exc:
+            if exc.code != 429 or attempt == 2:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 def check_url(watch):
+    """Check one product link. Uses the store's own data where there is some, and reads the page otherwise."""
     url = watch["url"]
     parts = urlsplit(url)
+    base = urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+    custom_text = watch.get("in_stock_text") or watch.get("out_of_stock_text")
     try:
-        if "/products/" in parts.path and not (watch.get("in_stock_text") or watch.get("out_of_stock_text")):
-            base = urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+        if "/products/" in parts.path and not custom_text:
             handle = parts.path.split("/products/")[-1].strip("/").removesuffix(".js")
-            try:
-                product = shopify_product(base, handle)
-                if isinstance(product, dict) and "available" in product:
-                    variant = parse_qs(parts.query).get("variant", [None])[0]
-                    status, price = shopify_status(product, variant)
-                    return status, price, url, "Shopify product data"
-            except (HTTPError, URLError, ValueError):
-                pass  # not Shopify - fall through to reading the page
-        status, price, method = status_from_html(fetch(url), watch)
+            variant = parse_qs(parts.query).get("variant", [None])[0]
+            product = None
+            home = (watch.get("store_home") or "").rstrip("/")
+            if home in FASTSIMON_STORES and not variant:
+                # e.g. 401 Games: its search service isn't rate-limited like its product pages are
+                try:
+                    product = next((fastsimon_product(item) for h, item in
+                                    fastsimon_search(home, handle.replace("-", " "), _fastsimon_ids[home], any_title=True)
+                                    if h == handle), None)
+                except SearchUnavailable:
+                    pass
+            if product is None:
+                try:
+                    product = shopify_url_product(base, handle)
+                except HTTPError as exc:
+                    if exc.code == 429:
+                        return UNKNOWN, None, url, "store asked to slow down; will try again"
+                except ValueError:
+                    pass  # not Shopify - read the page instead
+            if isinstance(product, dict) and "available" in product:
+                status, price = shopify_status(product, variant)
+                return status, price, url, f'found "{product.get("title", "")}"'
+
+        html = fetch(url)
+        searcher = SEARCHERS.get(watch.get("platform"))
+        if searcher and watch["platform"] not in ("shopify", "sitemap") and not custom_text:
+            # A store we know how to search: look this page's title up there and use the result with the same
+            # link, since those readers know each store's own in-stock and pre-order markings.
+            for title in page_titles(html)[:2]:
+                try:
+                    hits = searcher(watch["store_home"].rstrip("/"), title, None)
+                except Exception:      # search trouble: the page itself is still there to read
+                    break
+                hit = next((c for c in hits if c.get("link") and link_key(c["link"]) == link_key(url)), None)
+                if hit:
+                    return hit["status"], hit.get("price"), url, f'found "{hit["title"]}"'
+        status, price, method = status_from_html(html, watch)
         return status, price, url, method
-    except (HTTPError, URLError, TimeoutError, OSError) as exc:
-        return UNKNOWN, None, url, f"could not load page ({exc})"
+    except HTTPError as exc:
+        if exc.code in (404, 410):
+            return NOT_LISTED, None, url, "the store removed this page"
+        return UNKNOWN, None, url, ("the store blocks automated checks" if exc.code in (401, 403)
+                                    else f"could not load page (error {exc.code})")
+    except Exception as exc:     # links can point anywhere: one odd page must never stop the whole check
+        return UNKNOWN, None, url, f"could not load page ({type(exc).__name__})"
 
 
 def check_watch(watch):
@@ -1002,6 +1116,8 @@ def watch_key(watch):
         key = f'search:{watch["store"].rstrip("/")}|{normalize(watch["query"])}|{normalize(pub)}'
         key += "|exact" if watch.get("exact") else ""
         return key + ("|-" + ",".join(sorted(normalize(t) for t in watch["exclude_terms"])) if watch.get("exclude_terms") else "")
+    if watch.get("manual"):
+        return f'url:{normalize(watch["game"])}|{watch["url"]}'
     return watch["url"]
 
 
@@ -1041,8 +1157,18 @@ def game_title(game):
 
 
 def build_watches(config):
-    """Every game is searched at every store; extra product URLs are checked directly."""
+    """Links you added to a game are checked directly, and every game is searched at every store.
+    Links come first so they aren't left waiting behind hundreds of searches."""
     watches = []
+    for game in config.get("games", []):
+        for link in game.get("urls", []):
+            store = store_for_url(link["url"], config.get("stores", [])) or {}
+            if store.get("enabled") is False:
+                continue  # switched-off stores are left out of every check
+            name = store.get("name") or (urlsplit(link["url"]).hostname or link["url"]).removeprefix("www.")
+            watches.append({"game": game["title"], "manual": True, "url": link["url"], "store_name": name,
+                            "store_home": store.get("url"), "platform": store.get("platform"),
+                            "shipping": store.get("shipping"), "name": f"{game_title(game)[0]} @ {name}"})
     for game in config.get("games", []):
         for store in config.get("stores", []):
             if not store.get("platform") or store.get("enabled") is False:
@@ -1287,6 +1413,8 @@ def run_once(dry_run=False):
         if rec is None:
             return True, None
         return price_value(rec.get("price")) != price_value(price), rec.get("price")
+    # Listings covered by a link you added: the link reports them, so the store search doesn't email them too.
+    covered = {(w["game"], link_key(w["url"])) for w, r in zip(watches, results) if w.get("manual") and r[0] != UNKNOWN}
     for watch, (status, price, link, method) in zip(watches, results):
         key = watch_key(watch)
         name = watch.get("name") or watch.get("query") or watch.get("url")
@@ -1296,6 +1424,8 @@ def run_once(dry_run=False):
 
         base = {"game": watch["game"], "store": watch.get("store_name") or watch.get("url"),
                 "store_url": watch.get("store") or watch.get("url"), "checked": now_utc()}
+        if watch.get("manual"):
+            base["url"] = watch["url"]
         if watch.get("store"):
             store_ok.setdefault(watch["store"], {"name": watch.get("store_name"), "ok": True, "error": None})
         if status == UNKNOWN:
@@ -1307,9 +1437,9 @@ def run_once(dry_run=False):
 
         store_name = watch.get("store_name") or watch.get("url")
         if status == IN_STOCK:
-            nkey = f'{normalize(watch["game"])}|{store_name}'
+            nkey = f'{normalize(watch["game"])}|{store_name}' + (f'|{watch["url"]}' if watch.get("manual") else "")
             changed, was = price_changed(nkey, price)
-            if changed:
+            if changed and (watch.get("manual") or (watch["game"], link_key(link)) not in covered):
                 note = f" (was {was})" if was else ""
                 alerts.append(f"{name} is IN STOCK{price_note}{note}\n{link}")
                 if watch["game"] not in alert_games:
@@ -1317,7 +1447,7 @@ def run_once(dry_run=False):
             notified[nkey] = {"price": price, "at": now_utc()}
         possible = watch.get("_possible", [])
         for pm in possible:
-            if pm["status"] != IN_STOCK:
+            if pm["status"] != IN_STOCK or (watch["game"], link_key(pm.get("link"))) in covered:
                 continue
             nkey = f'{normalize(watch["game"])}|{store_name}|{pm.get("key") or normalize(pm["title"])}'
             changed, was = price_changed(nkey, pm.get("price"))
@@ -1396,11 +1526,39 @@ def manage_games(args):
         config["games"] = kept
         save_config(config)
         print("Removed.")
+    elif args.command in ("add-url", "remove-url"):
+        title, url = normalize(parse_title(args.title)[0]), args.url.split("#")[0]
+        game = next((g for g in games if normalize(game_title(g)[0]) == title), None)
+        if not game:
+            print("No game with that title is being watched.")
+            return 1
+        urls = game.get("urls", [])
+        have = any(u["url"] == url for u in urls)
+        if args.command == "add-url":
+            parts = urlsplit(url)
+            if parts.scheme not in ("http", "https") or not parts.hostname or not parts.path.strip("/"):
+                print("That isn't a link to a product page.")
+                return 1
+            if have:
+                print("That link is already on this game.")
+                return 0
+            game["urls"] = urls + [{"url": url, "added": now_utc()}]
+        else:
+            if not have:
+                print("That link isn't on this game.")
+                return 1
+            game["urls"] = [u for u in urls if u["url"] != url]
+            if not game["urls"]:
+                del game["urls"]
+        save_config(config)
+        print("Link added." if args.command == "add-url" else "Link removed.")
     else:  # list
         if not games:
             print("No games yet.")
         for g in games:
             print(f'- {g["title"]}' + (f'  (publisher: {g["publisher"]})' if g.get("publisher") else ""))
+            for u in g.get("urls", []):
+                print(f'    {u["url"]}')
         print("\nStores:")
         for st in config.get("stores", []):
             print(f'- {st["name"]}: {st["url"]}')
@@ -1415,6 +1573,10 @@ def main():
     p_add.add_argument("--publisher", help="publisher, to avoid matching similarly named games (optional)")
     p_rm = sub.add_parser("remove", help="stop watching a game")
     p_rm.add_argument("title", nargs="+")
+    for cmd, text in (("add-url", "add a product link the search missed to a watched game"), ("remove-url", "remove an added link")):
+        p_url = sub.add_parser(cmd, help=text)
+        p_url.add_argument("title", help="title of a game you're watching (in quotes)")
+        p_url.add_argument("url", help="link to the product page")
     sub.add_parser("list", help="show watched games and stores")
     parser.add_argument("--dry-run", action="store_true", help="check and print, but don't email or save state")
     parser.add_argument("--loop", type=float, metavar="MINUTES", help="keep running, checking every N minutes")
