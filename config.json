@@ -634,10 +634,9 @@
       "shipping": "$20.00 shipping (free over $250)"
     },
     {
-      "name": "shopverse.com",
+      "name": "Shopverse",
       "url": "https://shopverse.com",
-      "platform": null,
-      "note": "Can't be searched automatically. Links you add are still checked"
+      "platform": "shopify"
     },
     {
       "name": "Skaf Express",
@@ -718,6 +717,7 @@
     "switch",
     "ps4",
     "ps5",
+    "playstation",
     "insert",
     "inserts",
     "folded space",

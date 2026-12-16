@@ -696,6 +696,7 @@ $("games").addEventListener("submit", async e => {
   const fail = text => { msg.className = "msg err"; msg.textContent = text; };
   const url = tidyLink(form.querySelector("input").value);
   if (!url) return fail("Paste the full link to the game's page at the store.");
+  if (/\.(jpe?g|png|gif|webp|avif|svg|pdf)$/i.test(new URL(url).pathname)) return fail("That's a link to a picture or file. Paste the address of the game's page instead.");
   const store = storeForUrl(url);
   if (store && store.enabled === false) return fail(`${store.name} is switched off. Switch it on under Stores first.`);
   if ((g.urls || []).some(u => u.url === url)) return fail("That link is already on this game.");

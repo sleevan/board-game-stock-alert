@@ -1161,6 +1161,8 @@ def detect_store(url):
         if exc.code in (401, 403):
             return {"name": host, "url": base, "platform": None, "note": BLOCKED_NOTE}
         raise
+    if not page_titles(page):      # not a web page (a picture, say): judge the store by its homepage
+        page = fetch(base + "/")
     site = re.search(r'<meta[^>]+property=["\']og:site_name["\'][^>]*>', page, re.I)
     site = re.search(r'content="([^"]+)"|content=\'([^\']+)\'', site.group(0)) if site else None
     name = _clean(site.group(1) or site.group(2)) if site else ""
@@ -1182,11 +1184,20 @@ def add_stores_for_links(config):
         for link in game.get("urls", []):
             if link.get("store_ok"):
                 continue
-            if not store_for_url(link["url"], stores):
+            known = store_for_url(link["url"], stores)
+            # A store that couldn't be identified from an earlier link gets another look with each new one.
+            if not known or known.get("note") == UNSEARCHABLE_NOTE:
                 try:
                     entry = detect_store(link["url"])
                 except Exception as exc:
                     print(f'Couldn\'t look at the store for {link["url"]} ({type(exc).__name__}); will try again next check.')
+                    continue
+                if known:
+                    if entry["platform"]:
+                        known.pop("note")
+                        known["platform"] = entry["platform"]
+                        print(f'{known["name"]} can be searched after all: {entry["platform"]}')
+                    link["store_ok"] = changed = True
                     continue
                 if any(normalize(st["name"]) == normalize(entry["name"]) for st in stores):
                     entry["name"] = (urlsplit(entry["url"]).hostname or entry["name"]).removeprefix("www.")
@@ -1216,7 +1227,7 @@ def watch_key(watch):
     return watch["url"]
 
 
-DEFAULT_EXCLUDE_WORDS = ["xbox", "switch", "ps4", "ps5", "insert", "inserts", "folded space", "expansion", "expansions"]
+DEFAULT_EXCLUDE_WORDS = ["xbox", "switch", "ps4", "ps5", "playstation", "insert", "inserts", "folded space", "expansion", "expansions"]
 QUOTES = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb"
 
 
