@@ -19,7 +19,7 @@
   --accent: #23517a;
   --accent-ink: #ffffff;
   --in: #1d7a46;      --in-bg: #e2f2e8;
-  --pre: #8a5a00;     --pre-bg: #fbefd5;
+  --pre: #8a5a00;     --pre-bg: #fbefd5;  --pre-edge: #e07b00;
   --out: #8d3a32;     --out-bg: #f7e4e1;
   --none: #5b6760;    --none-bg: #e7ebe8;
   --warn: #9a5b00;
@@ -32,7 +32,7 @@
   :root {
     --bg: #121714; --surface: #1a211d; --ink: #e5ebe7; --muted: #9aa69f; --line: #2c3631;
     --accent: #7fb0dc; --accent-ink: #0d1a26;
-    --in: #6fd29a; --in-bg: #173324; --pre: #f0bf5c; --pre-bg: #3a2e14;
+    --in: #6fd29a; --in-bg: #173324; --pre: #f0bf5c; --pre-bg: #3a2e14; --pre-edge: #f2993a;
     --out: #f09a8f; --out-bg: #3a1f1c; --none: #9aa69f; --none-bg: #232b26; --warn: #f0bf5c;
     color-scheme: dark;
   }
@@ -83,6 +83,7 @@ a { color: var(--accent); }
 .games { display: grid; gap: 12px; }
 .game { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .game.hot { border-color: var(--in); box-shadow: inset 4px 0 0 var(--in); }
+.game.soon { border-color: var(--pre-edge); box-shadow: inset 4px 0 0 var(--pre-edge); }   /* pre-order only, nothing in stock */
 .ghead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; }
 .gtitle { flex: 1 1 260px; min-width: 0; }
 .gtitle strong { font: 700 1.3rem/1.15 var(--display); letter-spacing: .01em; display: block; overflow-wrap: anywhere; }
@@ -448,7 +449,7 @@ function render() {
       // (games waiting for confirmations stay visible so those prompts aren't missed).
       if (allListed.length && !listed.length && !askList.length) { filteredOut++; return; }
       const el = document.createElement("details");
-      el.className = "game" + (inStock.length ? " hot" : "");
+      el.className = "game" + (inStock.length ? " hot" : count("preorder") ? " soon" : "");
       const remembered = openState.get(norm(g.title));
       el.open = remembered !== undefined ? remembered : false;   // game sections start collapsed
       el.dataset.title = norm(g.title);
