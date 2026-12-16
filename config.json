@@ -345,7 +345,8 @@
       "urls": [
         {
           "url": "https://www.lecoindujeu.ca/collections/sorcery-contested-realms/products/sorcery-baldassares-travels-booster-box-2027-03-31",
-          "added": "2026-12-16T18:54:08Z"
+          "added": "2026-12-16T18:54:08Z",
+          "store_ok": true
         }
       ]
     }
@@ -540,6 +541,11 @@
       "url": "https://www.laribouldingue.ca",
       "platform": "shopify",
       "shipping": "$15.00 shipping (free over $99)"
+    },
+    {
+      "name": "Le Coin du Jeu CA",
+      "url": "https://www.lecoindujeu.ca",
+      "platform": "shopify"
     },
     {
       "name": "Le Roi des Cartes Valleyfield",
