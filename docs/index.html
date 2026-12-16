@@ -706,7 +706,7 @@ $("games").addEventListener("submit", async e => {
     await setLink(g.title, { url, added: new Date().toISOString().replace(/\.\d+Z$/, "Z") }, true);
     linkDrafts.delete(key);
     render();
-    startCheck(true, "Link added · checking");
+    startCheck(true, store ? "Link added · checking" : `Link added · checking it and adding ${hostOf(url)} to your stores`);
   } catch (err) { form.querySelectorAll("button, input").forEach(b => b.disabled = false); fail(explain(err)); showSetup(err); }
 });
 $("games").addEventListener("click", async e => {

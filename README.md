@@ -52,7 +52,7 @@ Seven stores can't be searched automatically. Amazon, Imaginaire, Amazing Storie
 
 To switch a store off, use its switch on the web page (or add `"enabled": false`).
 
-To add a store, add `{ "name": "Store Name", "url": "https://store.ca", "platform": "shopify" }`.
+To add a store, add a link to one of its products to any game (see below), or add `{ "name": "Store Name", "url": "https://store.ca", "platform": "shopify" }`.
 
 To confirm every store's search is working, run the **Test store searches** workflow in the Actions tab. It searches every store for a common game (Catan by default) and sends no email. Results are saved to `store-verify.json`.
 
@@ -60,7 +60,9 @@ To confirm every store's search is working, run the **Test store searches** work
 
 Open a game on the web page, choose **Add a link**, and paste the address of its page at the store. A check starts right away, and from then on the link is checked every time, with the same rules: you're emailed when it's in stock, and pre-orders never count.
 
-- The store doesn't have to be on the store list. Links at a store you've switched off aren't checked.
+- If the store isn't on the store list, the check adds it, and every game you watch is searched for there from then on. If the store can't be searched (it blocks automated checks, or runs shop software this doesn't know), it's listed with a note and only your links there are checked.
+- A store added this way has no shipping rate; add a `"shipping"` line in `config.json` if you want one shown. If you remove the store, it stays removed, unless you add another link there.
+- Links at a store you've switched off aren't checked.
 - The title isn't compared with the game's, so it works for listings under a different name or misspelled. Excluded words, publisher and removed listings don't apply to a link either.
 - If the search later finds the same page, it's shown and emailed once, not twice.
 - On Shopify stores, keep `?variant=…` in the link to watch one version (such as the English edition) only.

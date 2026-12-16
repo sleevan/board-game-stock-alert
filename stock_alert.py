@@ -1103,6 +1103,101 @@ def check_url(watch):
         return UNKNOWN, None, url, f"could not load page ({type(exc).__name__})"
 
 
+# --------------------------------------------------------------------------
+# Adding the store behind a link to the store list
+# --------------------------------------------------------------------------
+# Signs of each shop platform in a page's HTML. A sign only suggests what to try: the platform is
+# used only if its reader then works on the store.
+PLATFORM_SIGNS = [
+    ("shopify", r"cdn\.shopify\.com|/cdn/shop/|Shopify\."),
+    ("woocommerce", r"woocommerce"),
+    ("woocommerce_html", r"woocommerce"),
+    ("lightspeed", r"webshopapp|shoplightspeed"),
+    ("square", r"editmysite|square\.online|squareup|squarecdn"),
+    ("odoo", r"odoo|oe_website_sale"),
+    ("magento", r"magento|mage/cookies|mage-init"),
+    ("opencart", r"opencart|catalog/view/(?:theme|javascript)|route=product"),
+    ("crystalcommerce", r"crystalcommerce"),
+    ("shift4shop", r"3dcart|shift4shop"),
+]
+BLOCKED_NOTE = "Blocks automated checks"
+UNSEARCHABLE_NOTE = "Can't be searched automatically. Links you add are still checked"
+
+
+def platform_works(platform, base, title):
+    """True if this store really can be searched that way. Temporary trouble (busy, timeout) raises."""
+    try:
+        if platform == "shopify":
+            data = fetch_json(cad(f"{base}/search/suggest.json?q={quote(title)}&resources[type]=product&resources[limit]=10"))
+            return isinstance(data["resources"]["results"]["products"], list)
+        if platform == "woocommerce":
+            items = fetch_json(f"{base}/wp-json/wc/store/v1/products?per_page=1")
+            return isinstance(items, list) and bool(items) and "is_in_stock" in items[0]
+        # The others are read from web pages, so the reader has to find the product we know is there.
+        return bool(SEARCHERS[platform](base, title, None))
+    except HTTPError as exc:
+        if exc.code == 429 or exc.code >= 500:
+            raise
+        return False
+    except (URLError, TimeoutError, OSError):
+        raise
+    except Exception:       # an answer in some other shape: not this platform
+        return False
+
+
+def detect_store(url):
+    """A store-list entry for the store behind a product link. Raises if the store can't be reached just now."""
+    parts = urlsplit(url)
+    base = urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+    host = (parts.hostname or "").removeprefix("www.")
+    try:
+        try:
+            page = fetch(url)
+        except HTTPError as exc:
+            if exc.code not in (404, 410):
+                raise
+            page = fetch(base + "/")
+    except HTTPError as exc:
+        if exc.code in (401, 403):
+            return {"name": host, "url": base, "platform": None, "note": BLOCKED_NOTE}
+        raise
+    site = re.search(r'<meta[^>]+property=["\']og:site_name["\'][^>]*>', page, re.I)
+    site = re.search(r'content="([^"]+)"|content=\'([^\']+)\'', site.group(0)) if site else None
+    name = _clean(site.group(1) or site.group(2)) if site else ""
+    entry = {"name": name if 0 < len(name) <= 50 else host, "url": base}
+    product = page_product(page)
+    title = (product and product[0]) or next(iter(page_titles(page)), "")
+    for platform, signs in PLATFORM_SIGNS:
+        if title and re.search(signs, page, re.I) and platform_works(platform, base, title):
+            return {**entry, "platform": platform}
+    return {**entry, "platform": None, "note": UNSEARCHABLE_NOTE}
+
+
+def add_stores_for_links(config):
+    """Add the store behind each link you've added to the store list, if it isn't there yet. Each link does this
+    once ("store_ok"), so a store you later remove stays removed. Returns True if config changed."""
+    changed = False
+    stores = config.setdefault("stores", [])
+    for game in config.get("games", []):
+        for link in game.get("urls", []):
+            if link.get("store_ok"):
+                continue
+            if not store_for_url(link["url"], stores):
+                try:
+                    entry = detect_store(link["url"])
+                except Exception as exc:
+                    print(f'Couldn\'t look at the store for {link["url"]} ({type(exc).__name__}); will try again next check.')
+                    continue
+                if any(normalize(st["name"]) == normalize(entry["name"]) for st in stores):
+                    entry["name"] = (urlsplit(entry["url"]).hostname or entry["name"]).removeprefix("www.")
+                at = next((i for i, st in enumerate(stores) if st["name"].casefold() > entry["name"].casefold()), len(stores))
+                stores.insert(at, entry)
+                print(f'Added store {entry["name"]} ({entry["url"]}): ' + (entry["platform"] or entry["note"]))
+            link["store_ok"] = True
+            changed = True
+    return changed
+
+
 def check_watch(watch):
     if watch.get("store") and watch.get("query"):
         return check_search(watch)
@@ -1317,8 +1412,11 @@ def run_once(dry_run=False):
         if fs and fs.get("uuid") and fs.get("store"):
             _fastsimon_ids[st["url"].rstrip("/")] = (fs["uuid"], str(fs["store"]))
             FASTSIMON_STORES.add(st["url"].rstrip("/"))
-    if config and not dry_run and fill_missing_publishers(config):
-        save_config(config)
+    if config and not dry_run:
+        changed = fill_missing_publishers(config)
+        changed = add_stores_for_links(config) or changed
+        if changed:
+            save_config(config)
     watches = build_watches(config or {})
     if not watches:
         raise SystemExit('Nothing to watch yet. Add a game:  python stock_alert.py add "Game Title" --publisher "Publisher"')
@@ -1438,6 +1536,10 @@ def run_once(dry_run=False):
         store_name = watch.get("store_name") or watch.get("url")
         if status == IN_STOCK:
             nkey = f'{normalize(watch["game"])}|{store_name}' + (f'|{watch["url"]}' if watch.get("manual") else "")
+            if watch.get("manual") and nkey not in notified:   # the store's name changed (e.g. it joined the store list)
+                before = next((k for k in notified if k.startswith(normalize(watch["game"]) + "|") and k.endswith("|" + watch["url"])), None)
+                if before:
+                    notified[nkey] = notified.pop(before)
             changed, was = price_changed(nkey, price)
             if changed and (watch.get("manual") or (watch["game"], link_key(link)) not in covered):
                 note = f" (was {was})" if was else ""
