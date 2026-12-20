@@ -178,7 +178,15 @@ def title_words_in_order(title, query, max_inserted=MAX_INSERTED_WORDS):
 
 def title_candidate(title, query):
     """Loose gate used when reading search results: the exact words, or the words in order with small gaps."""
-    return title_has_words(title, query) or (len(normalize(query).split()) >= 3 and title_words_in_order(title, query))
+    return title_has_words(title, query) or loose_match(title, query)
+
+
+def loose_match(title, query):
+    """The query's words in order with a few extra words between them. Titles of 3+ words allow 2 extra
+    words; two-word titles allow 3, so 'Sorcery Gothic' finds 'Sorcery: Contested Realm - Gothic Booster Box'.
+    Such listings are only ever asked about ("Is this the same game?"), never counted by themselves."""
+    n = len(normalize(query).split())
+    return n >= 2 and title_words_in_order(title, query, MAX_INSERTED_WORDS if n >= 3 else 3)
 
 
 SHORT_TITLE_CHARS = 4   # titles this short use strict matching; longer ones match on containment
@@ -195,7 +203,7 @@ def match_kind(query, title):
     if not is_short_title(query):
         if title_has_words(title, query):
             return "exact"
-        if len(normalize(query).split()) >= 3 and title_words_in_order(title, query):
+        if loose_match(title, query):
             return "possible"     # same words in order, with an extra word or two in between: ask
         return None
     q, _ = title_core(query)
