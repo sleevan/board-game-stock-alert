@@ -399,14 +399,16 @@ function render() {
       const accepted = new Set((g.accept || []).map(norm));
       const found = watches.filter(w => !w.url && norm(w.game) === norm(g.title) && (known.has(w.store) || !w.store_url || (config.product_urls || []).some(u => u.url === w.store_url))
         && (!g.added || !w.checked || w.checked >= g.added))
-        .map(w => {
+        .flatMap(w => {
+          // A store can list several matching products (e.g. a booster box and a playmat): one row each.
+          const extra = (w.others || []).map(o => ({ ...w, status: o.status, price: o.price, link: o.link, detail: `found "${o.title}"`, possible: [], others: [] }));
           // A "same game?" match you've confirmed shows as that store's listing right away.
           const yes = (w.possible || []).filter(pm => accepted.has(norm(pm.key || pm.title)))
             .sort((a, b) => (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9) || priceNum(a.price) - priceNum(b.price))[0];
-          if (!yes) return w;
+          if (!yes) return [w, ...extra];
           const current = RANK[w.status] ?? 9;
-          if ((RANK[yes.status] ?? 9) > current) return w;
-          return { ...w, status: yes.status, price: yes.price, link: yes.link, detail: `found "${yes.title}"` };
+          if ((RANK[yes.status] ?? 9) > current) return [w, ...extra];
+          return [{ ...w, status: yes.status, price: yes.price, link: yes.link, detail: `found "${yes.title}"` }, ...extra];
         });
       // Links you added: always shown, and they replace the search's own row for the same page.
       const links = (g.urls || []).filter(u => storeForUrl(u.url)?.enabled !== false).map(u => {
@@ -700,7 +702,9 @@ $("games").addEventListener("submit", async e => {
   const store = storeForUrl(url);
   if (store && store.enabled === false) return fail(`${store.name} is switched off. Switch it on under Stores first.`);
   if ((g.urls || []).some(u => u.url === url)) return fail("That link is already on this game.");
-  const listedBySearch = Object.values(state.watches || {}).some(w => !w.url && norm(w.game) === norm(g.title) && w.link && linkKey(w.link) === linkKey(url) && !isHidden(g, w));
+  const listedBySearch = Object.values(state.watches || {}).filter(w => !w.url && norm(w.game) === norm(g.title))
+    .flatMap(w => [w, ...(w.others || []).map(o => ({ ...w, link: o.link, detail: `found "${o.title}"` }))])
+    .some(w => w.link && linkKey(w.link) === linkKey(url) && !isHidden(g, w));
   if (listedBySearch && !new URL(url).searchParams.has("variant")) return fail("The search already found that listing for this game.");
   if (!getToken()) { fail("Saving changes needs a GitHub token. Set it up below."); showSetup(); return; }
   form.querySelectorAll("button, input").forEach(b => b.disabled = true); msg.className = "msg"; msg.textContent = "Saving…";

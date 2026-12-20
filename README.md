@@ -2,7 +2,7 @@
 
 Emails you when a board game is **in stock** at a Canadian online store. Pre-orders and backorders never trigger an email.
 
-Each game/store pair emails once at a given price: you hear about it the first time it's in stock at that store, and again only if its in-stock price changes. (The last emailed prices are kept in `state.json` under `notified`.)
+Each listing emails once at a given price: you hear about it the first time it's in stock at that store, and again only if its in-stock price changes. If a store has several listings that match a game (say a booster box and a playmat from the same set), each one is shown on the web page and emailed on its own. (The last emailed prices are kept in `state.json` under `notified`.)
 
 You don't need product links. Give it a title (publisher optional) and it searches every store's catalogue, so it catches a game as soon as a store lists it. 
 

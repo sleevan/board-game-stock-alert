@@ -887,9 +887,26 @@ def check_search(watch):
         if possible:
             return NOT_LISTED, None, None, f"{len(possible)} possible match(es) to confirm"
         return NOT_LISTED, None, None, "only titles you ruled out"
+    # A store can list several matching products (e.g. a booster box and a playmat for the same set).
+    # The best one is the store's main result; every other one is kept too, shown and emailed on its own.
     rank = {IN_STOCK: 0, OUT_OF_STOCK: 1, PREORDER: 2, UNKNOWN: 3}
-    best = min(confirmed, key=lambda c: (rank.get(c["status"], 9), price_value(c.get("price"))))
+    confirmed.sort(key=lambda c: (rank.get(c["status"], 9), price_value(c.get("price"))))
+    best, seen, others = confirmed[0], {listing_id(confirmed[0])}, []
+    for c in confirmed[1:]:
+        if listing_id(c) not in seen:
+            seen.add(listing_id(c))
+            others.append({"title": c["title"], "status": c["status"], "price": c.get("price"), "link": c.get("link")})
+    watch["_others"] = others
     return best["status"], best.get("price"), best.get("link"), f'found "{best["title"]}"'
+
+
+def listing_id(c):
+    """One product at one store, however its link is written (falls back to the title)."""
+    link = c.get("link")
+    if not link:
+        return "title:" + title_core(c.get("title", ""))[0]
+    query = urlsplit(link).query   # some shops tell products apart only by ?product_id=...
+    return link_key(link) + (f"?{query}" if query else "")
 
 
 # --------------------------------------------------------------------------
@@ -1545,19 +1562,43 @@ def run_once(dry_run=False):
             continue
 
         store_name = watch.get("store_name") or watch.get("url")
-        if status == IN_STOCK:
-            nkey = f'{normalize(watch["game"])}|{store_name}' + (f'|{watch["url"]}' if watch.get("manual") else "")
-            if watch.get("manual") and nkey not in notified:   # the store's name changed (e.g. it joined the store list)
-                before = next((k for k in notified if k.startswith(normalize(watch["game"]) + "|") and k.endswith("|" + watch["url"])), None)
-                if before:
-                    notified[nkey] = notified.pop(before)
-            changed, was = price_changed(nkey, price)
-            if changed and (watch.get("manual") or (watch["game"], link_key(link)) not in covered):
-                note = f" (was {was})" if was else ""
-                alerts.append(f"{name} is IN STOCK{price_note}{note}\n{link}")
-                if watch["game"] not in alert_games:
-                    alert_games.append(watch["game"])
-            notified[nkey] = {"price": price, "at": now_utc()}
+        others = watch.get("_others", [])
+        if watch.get("manual"):
+            if status == IN_STOCK:
+                nkey = f'{normalize(watch["game"])}|{store_name}|{watch["url"]}'
+                if nkey not in notified:   # the store's name changed (e.g. it joined the store list)
+                    before = next((k for k in notified if k.startswith(normalize(watch["game"]) + "|") and k.endswith("|" + watch["url"])), None)
+                    if before:
+                        notified[nkey] = notified.pop(before)
+                changed, was = price_changed(nkey, price)
+                if changed:
+                    note = f" (was {was})" if was else ""
+                    alerts.append(f"{name} is IN STOCK{price_note}{note}\n{link}")
+                    if watch["game"] not in alert_games:
+                        alert_games.append(watch["game"])
+                notified[nkey] = {"price": price, "at": now_utc()}
+        else:
+            # Store search: each matching listing at the store is emailed on its own, keyed by its link.
+            gs = f'{normalize(watch["game"])}|{store_name}'
+            title_main = method[len('found "'):-1] if method.startswith('found "') else ""
+            listings = ([{"title": title_main, "status": status, "price": price, "link": link}] if link or title_main else []) + others
+            # Older records: one per game and store, for its main listing. Moved to that listing once there is one.
+            legacy = notified.pop(gs, None) if listings else None
+            for i, l in enumerate(listings):
+                nkey = f'{gs}|@{listing_id(l)}'
+                if i == 0 and legacy and nkey not in notified:
+                    notified[nkey] = legacy
+                if l["status"] != IN_STOCK:
+                    continue
+                changed, was = price_changed(nkey, l.get("price"))
+                if changed and (watch["game"], link_key(l.get("link"))) not in covered:
+                    note = f" (was {was})" if was else ""
+                    lnote = (f" - {l['price']}" if l.get("price") else "") + (f" | {watch['shipping']}" if watch.get("shipping") else "")
+                    label = f'{name}: "{l["title"]}"' if len(listings) > 1 and l["title"] else name
+                    alerts.append(f"{label} is IN STOCK{lnote}{note}\n{l.get('link') or ''}".rstrip())
+                    if watch["game"] not in alert_games:
+                        alert_games.append(watch["game"])
+                notified[nkey] = {"price": l.get("price"), "at": now_utc()}
         possible = watch.get("_possible", [])
         for pm in possible:
             if pm["status"] != IN_STOCK or (watch["game"], link_key(pm.get("link"))) in covered:
@@ -1569,7 +1610,7 @@ def run_once(dry_run=False):
                               + (f' | {watch["shipping"]}' if watch.get("shipping") else "") + (f'\n{pm["link"]}' if pm.get("link") else ""))
             notified[nkey] = {"price": pm.get("price"), "at": now_utc()}
         new_watches[key] = {**base, "status": status, "price": price, "link": link, "searched": now_utc(),
-                            "detail": method, "failures": 0, "possible": possible,
+                            "detail": method, "failures": 0, "possible": possible, "others": others,
                             "since": prev.get("since") if prev.get("status") == status else now_utc()}
 
     for w in skipped:                       # not searched this time: keep what we had
