@@ -366,7 +366,13 @@
       "added": "2026-12-22T22:27:01Z",
       "publisher": "Allplay",
       "publisher_source": "Board Game Bliss",
-      "publisher_listing": "Big Top"
+      "publisher_listing": "Big Top",
+      "hidden": [
+        {
+          "store": "Pandora's Boox",
+          "title": "The Big Top [Unfinity]"
+        }
+      ]
     }
   ],
   "stores": [
