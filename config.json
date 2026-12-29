@@ -549,7 +549,9 @@
     },
     {
       "title": "Qork",
-      "added": "2026-12-29T02:27:15Z"
+      "added": "2026-12-29T02:27:15Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-12-29T02:33:20Z"
     }
   ],
   "stores": [
