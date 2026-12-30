@@ -559,7 +559,9 @@
     },
     {
       "title": "Dino Racer",
-      "added": "2026-12-30T13:30:06Z"
+      "added": "2026-12-30T13:30:06Z",
+      "publisher_lookup": "not_found",
+      "publisher_checked": "2026-12-30T13:30:22Z"
     }
   ],
   "stores": [
